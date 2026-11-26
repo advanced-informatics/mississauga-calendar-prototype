@@ -33,7 +33,28 @@ test('months: next and previous, and the month picker', async ({ page }) => {
   await page.locator('#month-btn').click();
   await page.getByRole('option', { name: 'January 2027' }).click();
   await expect(page.locator('#month-btn')).toHaveText(/January 2027/);
-  await expect(page.locator('#month-collections .card').first()).toContainText('Friday, January 1');
+  await expect(page.locator('#month-collections .card').first()).toContainText('Saturday, January 2');
+});
+
+test('holidays (mock): a collection moves a day later, with a note, and the grid marks the holiday', async ({ page }) => {
+  await selectAddress(page, '300 city', '300 City Centre Drive, Mississauga');
+  await page.locator('#month-btn').click();
+  await page.getByRole('option', { name: 'December 2026' }).click();
+  const moved = page.locator('#month-collections .card').filter({ hasText: 'Saturday, December 26' });
+  await expect(moved).toContainText('Moved from Friday, December 25 (Christmas Day)');
+
+  await page.getByRole('button', { name: 'Calendar view' }).click();
+  await expect(page.locator('.grid__cell.is-holiday')).toHaveCount(3); // 25 and 28 Dec, and 1 Jan in the last row
+  await expect(page.locator('.grid__cell.is-holiday').first()).toContainText('Christmas Day');
+  await expect(page.getByRole('button', { name: 'Organics, Saturday, December 26, moved for Christmas Day' })).toBeVisible();
+});
+
+test('holidays (mock): a Monday holiday moves a Monday collection to Tuesday', async ({ page }) => {
+  await selectAddress(page, 'mississauga road', '3420 Mississauga Road, Mississauga');
+  await page.locator('#month-btn').click();
+  await page.getByRole('option', { name: 'May 2027' }).click();
+  await expect(page.locator('#month-collections .card').filter({ hasText: 'Tuesday, May 25' }))
+    .toContainText('Moved from Monday, May 24 (Victoria Day)');
 });
 
 test('calendar view: month grid, and a waste type opens a popover that Escape closes', async ({ page }) => {

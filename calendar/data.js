@@ -37,6 +37,22 @@ window.CALENDAR_DATA = {
       link: '#new-developments'
     }
   },
+  // Holidays for the mock: Ontario's public holidays and the Civic Holiday, to the end of the months shown,
+  // with Boxing Day 2026 (a Saturday) on the Monday it is observed.
+  // Illustrative only, not the City's list. Illustrative rule: a weekday holiday moves that day's collections and the rest
+  // of the week's one day later, so a Friday collection moves to Saturday.
+  holidays: [
+    { date: '2026-12-25', name: 'Christmas Day' },
+    { date: '2026-12-28', name: 'Boxing Day' },
+    { date: '2027-01-01', name: "New Year's Day" },
+    { date: '2027-02-15', name: 'Family Day' },
+    { date: '2027-03-26', name: 'Good Friday' },
+    { date: '2027-05-24', name: 'Victoria Day' },
+    { date: '2027-07-01', name: 'Canada Day' },
+    { date: '2027-08-02', name: 'Civic Holiday' },
+    { date: '2027-09-06', name: 'Labour Day' },
+    { date: '2027-10-11', name: 'Thanksgiving' }
+  ],
   monthsAhead: 12,
   addresses: [
     { id: 'a0', label: '300 City Centre Drive, Mississauga', weekday: 5, recyclingWeek: 1 },

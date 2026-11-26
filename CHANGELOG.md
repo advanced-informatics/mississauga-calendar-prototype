@@ -2,6 +2,14 @@
 
 Versions of the collection calendar prototype. Front end only, with fake data; designs by WIS's designer (Figma file "Mississauga Calendar Design").
 
+## v0.6.0 (26 November 2026)
+
+Holidays, as a mock to show the idea. It will be updated once the designer has drawn how holidays look.
+
+- Holidays are marked in the calendar view, with the holiday's name in its day.
+- A collection moved by a holiday shows on its new day, with "Moved from" the usual day and the holiday's name, in the list, the calendar view, the calendar file and the printed list.
+- The holidays and the rule are illustrative, not the City's: Ontario's public holidays and the Civic Holiday, and a weekday holiday moves that day's collections and the rest of the week's one day later, so a Friday collection moves to Saturday.
+
 ## v0.5.1 (10 November 2026)
 
 Wording from the phone layout (Figma 154:53, changed 30 Oct).

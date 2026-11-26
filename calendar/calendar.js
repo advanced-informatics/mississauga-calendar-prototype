@@ -34,18 +34,45 @@
     var day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
     return Math.floor((day - epoch) / (7 * 86400000));
   }
+  // Holidays (mock): a weekday holiday moves that day's collections and the rest of the week's one day later.
+  var holidays = {};
+  (data.holidays || []).forEach(function (h) {
+    var p = h.date.split('-');
+    holidays[new Date(+p[0], +p[1] - 1, +p[2]).toDateString()] = h.name;
+  });
+  function holidayOn(d) { return holidays[d.toDateString()] || null; }
+  function holidayEarlierInWeek(d) {
+    var back = (d.getDay() + 6) % 7; // days since Monday
+    for (var i = back; i >= 0; i--) {
+      var h = new Date(d);
+      h.setDate(h.getDate() - i);
+      if (holidayOn(h)) return holidayOn(h);
+    }
+    return null;
+  }
   function collectionsFor(address, from, to) {
     var out = [];
     if (address.weekday === null) return out;
-    var d = dayStart(from);
+    var first = dayStart(from), d = new Date(first);
+    d.setDate(d.getDate() - 1); // a collection moved forward from the day before can land in range
     while (d <= to) {
       if (d.getDay() === address.weekday) {
         var alt = (weekIndex(d) % 2 === address.recyclingWeek) ? 'recycling' : 'garbage';
-        out.push({ date: new Date(d), types: [alt, 'organics'] });
+        var item = { date: new Date(d), types: [alt, 'organics'] };
+        var holiday = holidayEarlierInWeek(d);
+        if (holiday) {
+          item.movedFrom = new Date(d);
+          item.holiday = holiday;
+          item.date.setDate(item.date.getDate() + 1);
+        }
+        if (item.date >= first && item.date <= to) out.push(item);
       }
       d.setDate(d.getDate() + 1);
     }
     return out;
+  }
+  function movedNote(item) {
+    return 'Moved from ' + dateFmt.format(item.movedFrom) + ' (' + item.holiday + ')';
   }
   function lastDay() {
     var last = state.months[state.months.length - 1];
@@ -107,6 +134,7 @@
     toggle.setAttribute('aria-controls', id);
     var body = make('div');
     body.appendChild(make('div', 'card__date', dateFmt.format(item.date)));
+    if (item.holiday) body.appendChild(make('div', 'card__note', movedNote(item)));
     var summary = typesList(item.types);
     body.appendChild(summary);
     toggle.appendChild(body);
@@ -204,7 +232,7 @@
     var end = new Date(m.getFullYear(), m.getMonth() + 1, 0);
     end.setDate(end.getDate() + (6 - (end.getDay() + 6) % 7));
     var byDay = {};
-    collectionsFor(state.address, start, end).forEach(function (c) { byDay[c.date.toDateString()] = c.types; });
+    collectionsFor(state.address, start, end).forEach(function (c) { byDay[c.date.toDateString()] = c; });
 
     var grid = make('div', 'grid');
     grid.setAttribute('role', 'grid');
@@ -216,10 +244,16 @@
       if (d.getTime() === today.getTime()) cell.classList.add('is-today');
       var num = make('span', 'grid__num', String(d.getDate()));
       cell.appendChild(num);
-      var types = byDay[d.toDateString()] || [];
+      var holiday = holidayOn(d);
+      if (holiday) {
+        cell.classList.add('is-holiday');
+        cell.appendChild(make('span', 'grid__holiday', holiday));
+      }
+      var c = byDay[d.toDateString()];
+      var types = c ? c.types : [];
       if (types.length) {
         var ul = make('ul', 'grid__types');
-        var dayLabel = longDayFmt.format(d);
+        var dayLabel = longDayFmt.format(d) + (c.holiday ? ', moved for ' + c.holiday : '');
         types.forEach(function (key) {
           var li = make('li');
           var b = make('button', 'grid__type');
@@ -506,7 +540,7 @@
       var names = c.types.map(function (k) { return data.wasteTypes[k].label; }).join(', ');
       lines.push('BEGIN:VEVENT', 'UID:' + state.address.id + '-' + icsDate(c.date) + '@prototype.invalid', 'DTSTAMP:' + stamp,
                  'DTSTART;VALUE=DATE:' + icsDate(c.date), 'DTEND;VALUE=DATE:' + icsDate(next),
-                 'SUMMARY:Collection: ' + names, 'LOCATION:' + state.address.label.replace(/,/g, '\\,'),
+                 'SUMMARY:Collection: ' + names + (c.holiday ? ' (moved for ' + c.holiday + ')' : ''), 'LOCATION:' + state.address.label.replace(/,/g, '\\,'),
                  'TRANSP:TRANSPARENT', 'END:VEVENT');
     });
     lines.push('END:VCALENDAR');
@@ -531,7 +565,8 @@
     collectionsFor(state.address, dayStart(new Date()), lastDay()).forEach(function (c) {
       var m = monthFmt.format(c.date);
       if (m !== current) { current = m; sheet.appendChild(make('h2', '', m)); ul = make('ul'); sheet.appendChild(ul); }
-      ul.appendChild(make('li', '', dateFmt.format(c.date) + ': ' + c.types.map(function (k) { return data.wasteTypes[k].label; }).join(', ')));
+      ul.appendChild(make('li', '', dateFmt.format(c.date) + ': ' + c.types.map(function (k) { return data.wasteTypes[k].label; }).join(', ') +
+        (c.holiday ? '. ' + movedNote(c) : '')));
     });
     window.print();
   });
