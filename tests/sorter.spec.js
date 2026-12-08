@@ -193,16 +193,26 @@ test.describe('inside the host page', () => {
   });
 });
 
-// Two separate tools: each has its own version and release notes, and neither page links to the other.
-test('the sorter and the calendar have no links between them', async ({ page }) => {
+// Two separate tools, each with its own version and release notes. Only the stand-in City side menu links them.
+test('the City side menu links the sorter and the calendar', async ({ page }) => {
+  test.skip(page.viewportSize().width < 769, 'no side menu below 769px');
+  const menu = page.getByRole('navigation', { name: 'Waste and recycling' });
+  await page.goto(hostUrl);
+  await page.getByLabel('75%').check();
+  await menu.getByRole('link', { name: 'Collection schedule' }).click();
+  await expect(page.locator('#calendar-frame')).toBeVisible();
+  await page.getByLabel('75%').check();
+  await menu.getByRole('link', { name: 'Waste sorting' }).click();
+  await expect(page.locator('#sorter-frame')).toBeVisible();
+});
+
+test('outside the side menu, neither tool links to the other', async ({ page }) => {
   const hrefs = async (file) => {
     await page.goto('file://' + path.join(root, file));
-    return page.locator('a').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+    return page.locator('a:not(.side-nav a)').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
   };
   for (const file of ['sorter.html', 'sorter/releases.html']) {
-    const links = await hrefs(file);
-    expect(links.filter((h) => /calendar|^(\.\.\/)?index\.html|^(\.\.\/)?releases\.html/.test(h))).toEqual([]);
-    await expect(page.locator('body')).not.toContainText(/calendar|collection schedule/i);
+    expect((await hrefs(file)).filter((h) => /calendar|^(\.\.\/)?index\.html|^(\.\.\/)?releases\.html/.test(h))).toEqual([]);
   }
   for (const file of ['index.html', 'releases.html']) expect((await hrefs(file)).filter((h) => /sorter/.test(h))).toEqual([]);
 });

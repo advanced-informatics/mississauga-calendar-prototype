@@ -4,7 +4,7 @@ A front-end prototype of a waste collection calendar served inside an iframe, bu
 
 Test data only: real Mississauga street names with made-up house numbers; invented collection days. No back end; nothing is sent or stored. Not a City of Mississauga website.
 
-The two are separate tools: each has its own version and release notes, and their pages don't link to each other. They share this repo, the test set-up and the test addresses.
+The two are separate tools: each has its own version and release notes, and the only link between them is the stand-in City side menu (75% layout, 769px and up). They share this repo, the test set-up and the test addresses.
 
 ## Files
 
