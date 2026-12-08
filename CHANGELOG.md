@@ -2,6 +2,10 @@
 
 Versions of the collection calendar prototype. Front end only, with fake data; designs by WIS's designer (Figma file "Mississauga Calendar Design").
 
+## v0.9.2 (8 December 2026)
+
+- Usage counting no longer leaves Google Analytics cookies in the browser, and removes any left by v0.9.1.
+
 ## v0.9.1 (8 December 2026)
 
 - Usage counting is on, with a Google Analytics test account, on this prototype's own page only. It stays off when another site embeds the calendar.

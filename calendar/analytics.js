@@ -10,11 +10,22 @@
   window.track = function () {};
   if (!config.ga4) return;
 
+  // Google's script has no setting that stops its cookies and still reports. The calendar uses none of its own,
+  // so here cookies are kept in memory and go when the page closes. Any left by v0.9.1 are removed first.
+  document.cookie.split('; ').forEach(function (c) {
+    if (c.indexOf('_ga') === 0) document.cookie = c.split('=')[0] + '=; path=/; domain=' + location.hostname + '; max-age=0';
+  });
+  var jar = {};
+  Object.defineProperty(document, 'cookie', {
+    get: function () { return Object.keys(jar).map(function (k) { return k + '=' + jar[k]; }).join('; '); },
+    set: function (c) { var pair = c.split(';')[0], i = pair.indexOf('='); jar[pair.slice(0, i).trim()] = pair.slice(i + 1); }
+  });
+
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
   window.gtag('js', new Date());
-  // No cookies and no advertising features. Without a cookie each load counts as a new user, so read events and not users.
-  window.gtag('config', config.ga4, { client_storage: 'none', allow_google_signals: false, allow_ad_personalization_signals: false });
+  // No advertising features. Without a stored cookie each load counts as a new user, so read events and not users.
+  window.gtag('config', config.ga4, { allow_google_signals: false, allow_ad_personalization_signals: false });
   var s = document.createElement('script');
   s.async = true;
   s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(config.ga4);
