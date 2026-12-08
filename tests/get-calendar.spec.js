@@ -38,11 +38,17 @@ test('print gives a wall calendar: one month to a landscape page, with holidays 
   await expect(months).toHaveCount(13);
   await expect(months.first().locator('h2')).toHaveText('October 2026');
   await expect(months.last().locator('h2')).toHaveText('October 2027');
+  await expect(months.first().locator('.wall__head')).toContainText('Waste collection calendar');
+  await expect(months.first().locator('.wall__address')).toHaveText('Collection days for 300 City Centre Drive, Mississauga');
   const day = (month, n) => months.nth(month).locator('td:not(.is-other)').nth(n - 1);
   await expect(day(1, 6).locator('li')).toHaveText(['Recycling', 'Organics']); // Friday, November 6
   await expect(day(2, 25)).toContainText('Christmas Day');
   await expect(day(2, 25).locator('li')).toHaveCount(0);
   await expect(day(2, 26)).toContainText('Moved from Friday, December 25');
+
+  // The table stays clear of the right edge of the printed area, so its border isn't cut off.
+  const room = await months.evaluateAll((all) => Math.min(...all.map((m) => document.documentElement.clientWidth - m.querySelector('table').getBoundingClientRect().right)));
+  expect(room).toBeGreaterThanOrEqual(page.viewportSize().width < 577 ? -Infinity : 8); // a phone screen is narrower than the paper
 
   // On paper: 13 landscape Letter pages, so no month spills onto a second page.
   const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');

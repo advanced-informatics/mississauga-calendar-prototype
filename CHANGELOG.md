@@ -2,6 +2,12 @@
 
 Versions of the collection calendar prototype. Front end only, with fake data; designs by WIS's designer (Figma file "Mississauga Calendar Design").
 
+## v0.7.1 (8 December 2026)
+
+- Print calendar: a proper header on each page, with Mississauga, "Waste collection calendar" and the month. The City's name is in text, in place of its logo.
+- The browser's own date, time and page title no longer print at the top.
+- A little narrower, so the right-hand side is no longer cut off.
+
 ## v0.7.0 (8 December 2026)
 
 - Print calendar now gives a calendar for the wall, in the style of the calendar view, in place of the list. It has one month to a page, from this month to the same month next year, on Letter paper in landscape.

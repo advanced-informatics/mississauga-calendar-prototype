@@ -601,9 +601,16 @@
   function printMonth(m) {
     var page = make('section', 'wall');
     var head = make('div', 'wall__head');
+    // The City's name in text stands in for its logo.
+    var brand = make('div', 'wall__brand');
+    brand.appendChild(make('strong', '', 'Mississauga'));
+    brand.appendChild(make('span', '', 'Waste collection calendar'));
+    head.appendChild(brand);
     head.appendChild(make('h2', '', monthFmt.format(m)));
-    head.appendChild(make('p', '', state.address.label));
     page.appendChild(head);
+    var address = make('p', 'wall__address', 'Collection days for ');
+    address.appendChild(make('strong', '', state.address.label));
+    page.appendChild(address);
 
     var monthEnd = new Date(m.getFullYear(), m.getMonth() + 1, 0), byDay = {};
     collectionsFor(state.address, m, monthEnd).forEach(function (c) { byDay[c.date.toDateString()] = c; });
@@ -638,7 +645,7 @@
       tbody.appendChild(tr);
     }
     page.appendChild(table);
-    page.appendChild(make('p', 'wall__foot', 'Collection schedule, printed ' + printedFmt.format(new Date()) + '. Prototype: test data only.'));
+    page.appendChild(make('p', 'wall__foot', 'Printed ' + printedFmt.format(new Date()) + '. Prototype: test data only.'));
     return page;
   }
   el('print-calendar').addEventListener('click', function () {
