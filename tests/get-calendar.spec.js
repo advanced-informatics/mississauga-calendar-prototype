@@ -1,4 +1,4 @@
-// Get calendar: the application choice downloads a calendar file, and print lists twelve months.
+// Get calendar: the application choice downloads a calendar file, and print gives a wall calendar.
 const { test, expect } = require('@playwright/test');
 const { openCalendar, selectAddress } = require('./helpers');
 
@@ -29,14 +29,25 @@ test('the calendar file holds the collections for the address', async ({ page })
   expect(ics).toContain('LOCATION:300 City Centre Drive\\, Mississauga');
 });
 
-test('print lists the next twelve months by month', async ({ page }) => {
+test('print gives a wall calendar: one month to a landscape page, with holidays and moved collections', async ({ page }) => {
   await page.evaluate(() => { window.print = () => { window.printed = true; }; });
   await page.getByRole('button', { name: 'Print calendar' }).click();
   expect(await page.evaluate(() => window.printed)).toBe(true);
-  const sheet = page.locator('#print-sheet');
-  await expect(sheet.locator('h2').first()).toHaveText('October 2026');
-  await expect(sheet.locator('h2')).toHaveCount(13);
-  await expect(sheet).toContainText('Friday, November 6: Recycling, Organics');
+  await page.emulateMedia({ media: 'print' });
+  const months = page.locator('.wall');
+  await expect(months).toHaveCount(13);
+  await expect(months.first().locator('h2')).toHaveText('October 2026');
+  await expect(months.last().locator('h2')).toHaveText('October 2027');
+  const day = (month, n) => months.nth(month).locator('td:not(.is-other)').nth(n - 1);
+  await expect(day(1, 6).locator('li')).toHaveText(['Recycling', 'Organics']); // Friday, November 6
+  await expect(day(2, 25)).toContainText('Christmas Day');
+  await expect(day(2, 25).locator('li')).toHaveCount(0);
+  await expect(day(2, 26)).toContainText('Moved from Friday, December 25');
+
+  // On paper: 13 landscape Letter pages, so no month spills onto a second page.
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+  expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(13);
+  expect(new Set(pdf.match(/\/MediaBox\s*\[[^\]]*\]/g))).toEqual(new Set(['/MediaBox [0 0 792 612]']));
 });
 
 test('back returns to the schedule', async ({ page }) => {

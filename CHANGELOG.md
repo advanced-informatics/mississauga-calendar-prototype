@@ -2,6 +2,12 @@
 
 Versions of the collection calendar prototype. Front end only, with fake data; designs by WIS's designer (Figma file "Mississauga Calendar Design").
 
+## v0.7.0 (8 December 2026)
+
+- Print calendar now gives a calendar for the wall, in the style of the calendar view, in place of the list. It has one month to a page, from this month to the same month next year, on Letter paper in landscape.
+- Each day has its waste types written out, so it reads in black and white. Holidays and moved collections are shown on their days.
+- The printed page isn't drawn yet, so it is still to be checked by the designer.
+
 ## v0.6.3 (8 December 2026)
 
 - Calendar view: the moved collection pop-up is smaller, with the message and close button in one row and no title.

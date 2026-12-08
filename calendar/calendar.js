@@ -71,11 +71,8 @@
     }
     return out;
   }
-  function movedNote(item) {
-    return 'Collection moved from ' + dateFmt.format(item.movedFrom) + ' (' + item.holiday + ')';
-  }
   var infoIcon = '<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8.5"/><path d="M9 4.8v5M9 12.6v.4"/></svg>';
-  // The same words on a card or in the calendar view's pop-up, with an info icon and the usual day in bold (Figma 236:2678).
+  // On a card or in the calendar view's pop-up: the words, with an info icon and the usual day in bold (Figma 236:2678).
   function movedLine(item) {
     var line = make('div', 'card__note');
     line.innerHTML = infoIcon;
@@ -597,19 +594,57 @@
   });
   el('calendar-back').addEventListener('click', function () { show('result', el('open-calendar')); });
 
-  // --- Print: the next twelve months as a list, one heading per month ---
+  // --- Print: a wall calendar, one month to a landscape page, in the style of the calendar view ---
+  // Waste types are written out, so it reads in black and white.
+  var fullDayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  var printedFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
+  function printMonth(m) {
+    var page = make('section', 'wall');
+    var head = make('div', 'wall__head');
+    head.appendChild(make('h2', '', monthFmt.format(m)));
+    head.appendChild(make('p', '', state.address.label));
+    page.appendChild(head);
+
+    var monthEnd = new Date(m.getFullYear(), m.getMonth() + 1, 0), byDay = {};
+    collectionsFor(state.address, m, monthEnd).forEach(function (c) { byDay[c.date.toDateString()] = c; });
+    var before = (m.getDay() + 6) % 7, weeks = Math.ceil((before + monthEnd.getDate()) / 7);
+    var table = make('table'), thead = make('thead'), tbody = make('tbody'), names = make('tr');
+    fullDayNames.forEach(function (n) {
+      var th = make('th', '', n);
+      th.scope = 'col';
+      names.appendChild(th);
+    });
+    thead.appendChild(names);
+    table.appendChild(thead);
+    table.appendChild(tbody);
+    table.style.setProperty('--weeks', weeks);
+    for (var w = 0; w < weeks; w++) {
+      var tr = make('tr');
+      for (var i = 0; i < 7; i++) {
+        var d = new Date(m.getFullYear(), m.getMonth(), 1 - before + w * 7 + i);
+        var other = d.getMonth() !== m.getMonth();
+        var td = make('td', other ? 'is-other' : '');
+        td.appendChild(make('div', 'wall__num', String(d.getDate())));
+        if (!other) {
+          if (holidayOn(d)) td.appendChild(make('div', 'wall__holiday', holidayOn(d)));
+          var c = byDay[d.toDateString()];
+          if (c) {
+            td.appendChild(typesList(c.types));
+            if (c.holiday) td.appendChild(make('div', 'wall__moved', 'Moved from ' + dateFmt.format(c.movedFrom)));
+          }
+        }
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    page.appendChild(table);
+    page.appendChild(make('p', 'wall__foot', 'Collection schedule, printed ' + printedFmt.format(new Date()) + '. Prototype: test data only.'));
+    return page;
+  }
   el('print-calendar').addEventListener('click', function () {
     var sheet = el('print-sheet');
     sheet.innerHTML = '';
-    sheet.appendChild(make('h1', '', 'Collection schedule'));
-    sheet.appendChild(make('p', '', state.address.label));
-    var current = '', ul = null;
-    collectionsFor(state.address, dayStart(new Date()), lastDay()).forEach(function (c) {
-      var m = monthFmt.format(c.date);
-      if (m !== current) { current = m; sheet.appendChild(make('h2', '', m)); ul = make('ul'); sheet.appendChild(ul); }
-      ul.appendChild(make('li', '', dateFmt.format(c.date) + ': ' + c.types.map(function (k) { return data.wasteTypes[k].label; }).join(', ') +
-        (c.holiday ? '. ' + movedNote(c) : '')));
-    });
+    state.months.forEach(function (m) { sheet.appendChild(printMonth(m)); });
     window.print();
   });
 })();
