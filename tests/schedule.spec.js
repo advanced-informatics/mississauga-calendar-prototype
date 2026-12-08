@@ -99,3 +99,33 @@ test('calendar view: only the next collection date is highlighted, and it matche
   await expect(next.locator('.grid__num')).toHaveCSS('color', 'rgb(24, 153, 179)');
   await expect(next.getByRole('button').first()).toHaveAccessibleName(/next collection$/);
 });
+
+test('calendar view: a moved day has an icon and its pop-up says why; holidays are named in the day or below the month', async ({ page }) => {
+  await selectAddress(page, '300 city', '300 City Centre Drive, Mississauga');
+  await page.getByRole('button', { name: 'Calendar view' }).click();
+  await page.locator('#month-btn').click();
+  await page.getByRole('option', { name: 'December 2026' }).click();
+  const organics = page.getByRole('button', { name: /^Organics, Saturday, December 26/ });
+  await expect(page.locator('.grid__cell').filter({ has: organics }).locator('.grid__moved')).toBeVisible();
+  await organics.click();
+  await expect(page.getByRole('dialog')).toContainText('Collection moved from Friday, December 25 (Christmas Day)');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: /^Organics, Friday, December 18/ }).click();
+  await expect(page.getByRole('dialog')).not.toContainText('Collection moved');
+  await page.keyboard.press('Escape');
+  const key = page.getByRole('list', { name: 'Holidays' });
+  if (page.viewportSize().width < 720) await expect(key).toContainText('Friday, December 25: Christmas Day');
+  else await expect(key).toBeHidden();
+});
+
+test('calendar view: every holiday name fits in its day', async ({ page }) => {
+  test.skip(page.viewportSize().width < 720, 'names are listed below the month');
+  await page.setViewportSize({ width: page.viewportSize().width < 993 ? 720 : 993, height: 900 });
+  await selectAddress(page, '300 city', '300 City Centre Drive, Mississauga');
+  await page.getByRole('button', { name: 'Calendar view' }).click();
+  for (;;) {
+    expect(await page.locator('.grid__holiday').evaluateAll((all) => all.filter((n) => n.scrollWidth > n.parentElement.clientWidth - 8).map((n) => n.textContent))).toEqual([]);
+    if (await page.locator('#next-month').isDisabled()) break;
+    await page.locator('#next-month').click();
+  }
+});

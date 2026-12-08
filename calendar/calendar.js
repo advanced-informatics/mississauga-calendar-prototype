@@ -74,10 +74,11 @@
   function movedNote(item) {
     return 'Collection moved from ' + dateFmt.format(item.movedFrom) + ' (' + item.holiday + ')';
   }
-  // The same words on a card, with an info icon and the usual day in bold (Figma 236:2678).
+  var infoIcon = '<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8.5"/><path d="M9 4.8v5M9 12.6v.4"/></svg>';
+  // The same words on a card or in the calendar view's pop-up, with an info icon and the usual day in bold (Figma 236:2678).
   function movedLine(item) {
     var line = make('div', 'card__note');
-    line.innerHTML = '<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8.5"/><path d="M9 4.8v5M9 12.6v.4"/></svg>';
+    line.innerHTML = infoIcon;
     var text = make('span', '', 'Collection moved from ');
     text.appendChild(make('strong', '', dateFmt.format(item.movedFrom)));
     text.appendChild(document.createTextNode(' (' + item.holiday + ')'));
@@ -247,6 +248,7 @@
     var grid = make('div', 'grid');
     grid.setAttribute('role', 'grid');
     grid.setAttribute('aria-label', monthFmt.format(m));
+    var shownHolidays = [];
     dayNames.forEach(function (n) { grid.appendChild(make('div', 'grid__head', n)); });
     for (var d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
       var cell = make('div', 'grid__cell');
@@ -261,20 +263,27 @@
       if (holiday) {
         cell.classList.add('is-holiday');
         cell.appendChild(make('span', 'grid__holiday', holiday));
+        shownHolidays.push(longDayFmt.format(d) + ': ' + holiday);
       }
       var c = byDay[d.toDateString()];
       var types = c ? c.types : [];
       if (types.length) {
+        if (c.holiday) {
+          var moved = make('span', 'grid__moved');
+          moved.innerHTML = infoIcon;
+          cell.appendChild(moved);
+        }
         var ul = make('ul', 'grid__types');
         var dayLabel = longDayFmt.format(d) + (c.holiday ? ', moved for ' + c.holiday : '') + (isNext ? ', next collection' : '');
         types.forEach(function (key) {
+          var item = c; // c changes as the loop moves on
           var li = make('li');
           var b = make('button', 'grid__type');
           b.type = 'button';
           b.setAttribute('aria-label', data.wasteTypes[key].label + ', ' + dayLabel);
           b.appendChild(dot(key));
           b.appendChild(make('span', 'grid__label', data.wasteTypes[key].label));
-          b.addEventListener('click', function (e) { e.stopPropagation(); openPopover(b, key); });
+          b.addEventListener('click', function (e) { e.stopPropagation(); openPopover(b, key, item); });
           li.appendChild(b);
           ul.appendChild(li);
         });
@@ -282,7 +291,16 @@
       }
       grid.appendChild(cell);
     }
-    return grid;
+    var frag = document.createDocumentFragment();
+    frag.appendChild(grid);
+    // Narrow frames have no room for a holiday's name in its day, so the day has a marker and the names are listed here.
+    if (shownHolidays.length) {
+      var key = make('ul', 'holiday-key');
+      key.setAttribute('aria-label', 'Holidays');
+      shownHolidays.forEach(function (text) { key.appendChild(make('li', '', text)); });
+      frag.appendChild(key);
+    }
+    return frag;
   }
 
   // --- Waste-type popover in the calendar view ---
@@ -295,7 +313,7 @@
     popoverFrom = null;
     reportHeight();
   }
-  function openPopover(from, key) {
+  function openPopover(from, key, item) {
     closePopover();
     var t = data.wasteTypes[key];
     popover = make('div', 'popover');
@@ -313,6 +331,7 @@
     x.addEventListener('click', closePopover);
     head.appendChild(x);
     popover.appendChild(head);
+    if (item.holiday) popover.appendChild(movedLine(item));
     popover.appendChild(make('p', '', t.description));
     var a = make('a', '', 'Find out more');
     a.href = t.link;

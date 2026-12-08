@@ -4,11 +4,13 @@ Versions of the collection calendar prototype. Front end only, with fake data; d
 
 ## v0.6.1 (8 December 2026)
 
-Two updates from the design.
+Updates from the design.
 
 - A moved collection now follows the design: under the waste types, with an info icon and the usual day in bold, "Collection moved from Friday, December 25 (Christmas Day)".
 - The calendar view highlights the next collection date.
-- How a holiday itself looks in the calendar view is still a mock, until it is drawn. The holidays and the rule for moving collections are still illustrative.
+- Carried over from the design, and still to be checked by the designer: the moved collection note on tablet and desktop, and holidays in the calendar view.
+- In the calendar view, the day a collection moves to has the info icon, and its pop-up says where the collection moved from. A holiday's name is in its day; on narrow frames the day has a ring and the names are listed below the month.
+- The holidays and the rule for moving collections are still illustrative.
 
 ## v0.6.0 (26 November 2026)
 
