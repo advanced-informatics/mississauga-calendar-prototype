@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Collection calendar usage (example)</title>
+<style>
+  /* Example of what the City could see about the calendar, from events recorded in Siteimprove, its analytics platform.
+     Every figure is made up. One colour throughout: each chart has a single series. */
+  :root { --ink: #1d1d1d; --muted: #555; --line: #d9dfe4; --brand: #0b4f71; --bar: #0b5a8f; --track: #e8eef2; --band: #f4f6f8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--ink); background: var(--band); font-size: 16px; line-height: 1.45; }
+  .proto-bar { background: #fff4d6; border-bottom: 1px solid #f0d58a; padding: 8px 16px; font-size: 14px; }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { margin: 0; font-size: 30px; line-height: 1.2; }
+  .lede { margin: 6px 0 20px; color: var(--muted); }
+  h2 { margin: 32px 0 12px; font-size: 21px; color: var(--brand); }
+  h3 { margin: 0; font-size: 17px; }
+  .big { margin: 0; color: var(--muted); }
+  .big b { display: block; font-size: 44px; line-height: 1.2; color: var(--ink); }
+  .next { margin-top: 22px; }
+  .sub { margin: 2px 0 14px; font-size: 14px; color: var(--muted); }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; grid-column: span 12; min-width: 0; }
+  .tile b { display: block; font-size: 32px; line-height: 1.15; }
+  .tile span { color: var(--muted); font-size: 15px; }
+  @media (min-width: 577px) { .tile { grid-column: span 6; } }
+  @media (min-width: 993px) { .tile { grid-column: span 3; } .w7 { grid-column: span 7; } .w5 { grid-column: span 5; } .w6 { grid-column: span 6; } }
+
+  .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; font-size: 15px; }
+  .bars strong { font-variant-numeric: tabular-nums; }
+  .bars i { grid-column: 1 / -1; height: 12px; border-radius: 0 4px 4px 0; background: var(--track); }
+  .bars i::before { content: ""; display: block; height: 100%; width: var(--w); background: var(--bar); border-radius: 0 4px 4px 0; }
+
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart text { font-size: 13px; fill: var(--muted); }
+  .chart .note { fill: var(--ink); font-weight: 700; }
+  .tip { position: absolute; transform: translate(-50%, -130%); padding: 4px 9px; border-radius: 4px; background: var(--ink); color: #fff; font-size: 13px; white-space: nowrap; pointer-events: none; }
+  .tip[hidden] { display: none; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .num { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; }
+  .use { margin: 14px 0 0; padding: 10px 12px; background: var(--band); border-radius: 6px; font-size: 14px; }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; font-weight: 700; }
+  .scroll { overflow-x: auto; margin-top: 12px; }
+  :focus-visible { outline: 3px solid #1a7ac0; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="proto-bar" role="region" aria-label="About this example">Example by Advanced Informatics, not a City of Mississauga website. <strong>Every figure is made up.</strong></div>
+<main>
+  <h1>Collection calendar usage</h1>
+  <p class="lede">An example of what the City could see in Siteimprove, over 12 weeks.</p>
+
+  <div class="grid">
+    <div class="card tile"><b>48,200</b><span>visits</span></div>
+    <div class="card tile"><b>84%</b><span>of visits found a collection schedule</span></div>
+    <div class="card tile"><b>6,150</b><span>reminder sign-ups</span></div>
+    <div class="card tile"><b>3,900</b><span>calendars downloaded or printed</span></div>
+  </div>
+
+  <h2>How residents use it</h2>
+  <div class="grid">
+    <section class="card w7">
+      <h3>Visits each week</h3>
+      <p class="sub">By week number. In this example, a holiday moves collections in week 9</p>
+      <div class="chart" id="visits"></div>
+      <h3 class="next">Device</h3>
+      <p class="sub">Share of visits</p>
+      <ul class="bars" data-max="100" data-unit="%" data-rows="Phone:68|Desktop:26|Tablet:6"></ul>
+    </section>
+    <section class="card w5">
+      <h3>What they do</h3>
+      <p class="sub">Visits that reached each step</p>
+      <ul class="bars" data-max="48200" data-rows="Opened the calendar:48200|Searched for an address:43900|Saw their schedule:40500|Signed up for reminders:6150|Downloaded the calendar:2700|Printed the calendar:1200"></ul>
+    </section>
+  </div>
+
+  <h2>What it tells the City</h2>
+  <div class="grid">
+    <section class="card w6">
+      <h3>Addresses not serviced</h3>
+      <p class="sub">Searches for an address the City doesn't collect from</p>
+      <p class="big"><b>2,300</b> about 1 in 20 address searches</p>
+      <p class="use"><strong>Could help with:</strong> how many residents need pointing to another service.</p>
+    </section>
+    <section class="card w6">
+      <h3>Addresses not found</h3>
+      <p class="sub">1,100 searches, most frequent first</p>
+      <table>
+        <thead><tr><th scope="col">Typed</th><th scope="col" class="num">Searches</th></tr></thead>
+        <tbody>
+          <tr><td>Example Crescent</td><td class="num">64</td></tr>
+          <tr><td>Sample Gate</td><td class="num">41</td></tr>
+          <tr><td>Placeholder Way</td><td class="num">27</td></tr>
+        </tbody>
+      </table>
+      <p class="use"><strong>Could help with:</strong> new streets missing from the address data, before residents call 311.</p>
+    </section>
+    <section class="card">
+      <h3>Searches by area</h3>
+      <p class="sub">Areas, not individual addresses</p>
+      <ul class="bars" data-max="8100" data-rows="Meadowvale:8100|Erin Mills:7600|Cooksville:6900|Malton:5400|Streetsville:4800|Port Credit:4200|All other areas:6900"></ul>
+      <p class="use"><strong>Could help with:</strong> seeing where residents look most when collection days change.</p>
+    </section>
+  </div>
+
+  <details class="card">
+    <summary>The events behind it</summary>
+    <p class="sub">A starting list for the City to change. Visits and devices come from the platform itself.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Events"><table>
+      <thead><tr><th scope="col">When a resident</th><th scope="col">Category</th><th scope="col">Action</th><th scope="col">Label</th></tr></thead>
+      <tbody>
+        <tr><td>Selects an address with collections</td><td>Calendar</td><td>Schedule shown</td><td>Area</td></tr>
+        <tr><td>Selects an address that isn't serviced</td><td>Calendar</td><td>Not serviced</td><td>Area</td></tr>
+        <tr><td>Searches and finds nothing</td><td>Calendar</td><td>Address not found</td><td>Street typed, without the house number</td></tr>
+        <tr><td>Completes the reminder sign-up</td><td>Calendar</td><td>Reminder sign-up</td><td>Email or SMS</td></tr>
+        <tr><td>Downloads the calendar</td><td>Calendar</td><td>Download</td><td>Google, iCal or Outlook</td></tr>
+        <tr><td>Prints the calendar</td><td>Calendar</td><td>Print</td><td>None</td></tr>
+      </tbody>
+    </table></div>
+  </details>
+</main>
+<script>
+(function () {
+  var fmt = new Intl.NumberFormat('en-CA');
+  document.querySelectorAll('.bars').forEach(function (ul) {
+    ul.dataset.rows.split('|').forEach(function (row) {
+      var p = row.split(':'), li = document.createElement('li');
+      var name = document.createElement('span'), value = document.createElement('strong'), bar = document.createElement('i');
+      name.textContent = p[0];
+      value.textContent = fmt.format(p[1]) + (ul.dataset.unit || '');
+      bar.style.setProperty('--w', (100 * p[1] / ul.dataset.max) + '%');
+      li.append(name, value, bar);
+      ul.appendChild(li);
+    });
+  });
+
+  // Visits each week: a line from zero, with a value for each week on hover or tap.
+  var weeks = [3200, 3350, 3300, 3500, 3600, 3750, 3900, 4100, 6400, 5200, 3950, 3950], holiday = 8;
+  var box = document.getElementById('visits'), W = 640, H = 230, L = 46, R = 14, T = 34, B = 30, top = 7000;
+  var x = function (i) { return L + i * (W - L - R) / (weeks.length - 1); };
+  var y = function (v) { return H - B - v * (H - T - B) / top; };
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Visits each week: ' + weeks.map(function (v, i) { return 'week ' + (i + 1) + ', ' + fmt.format(v); }).join('; ') + '">';
+  [0, 2000, 4000, 6000].forEach(function (v) {
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#e3e8ec"/><text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmt.format(v) + '</text>';
+  });
+  weeks.forEach(function (v, i) { s += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + (i + 1) + '</text>'; });
+  s += '<polyline fill="none" stroke="#0b5a8f" stroke-width="2.5" stroke-linejoin="round" points="' + weeks.map(function (v, i) { return x(i) + ',' + y(v); }).join(' ') + '"/>';
+  s += '<circle cx="' + x(holiday) + '" cy="' + y(weeks[holiday]) + '" r="5" fill="#0b5a8f" stroke="#fff" stroke-width="2"/>';
+  s += '<text class="note" x="' + x(holiday) + '" y="' + (y(weeks[holiday]) - 12) + '" text-anchor="middle">Holiday week: ' + fmt.format(weeks[holiday]) + '</text>';
+  s += '<circle id="dot" r="5" fill="#0b5a8f" stroke="#fff" stroke-width="2" visibility="hidden"/></svg><div class="tip" hidden></div>';
+  box.innerHTML = s;
+  var tip = box.querySelector('.tip'), dot = box.querySelector('#dot');
+  box.addEventListener('pointermove', function (e) {
+    var r = box.getBoundingClientRect(), k = r.width / W;
+    var i = Math.max(0, Math.min(weeks.length - 1, Math.round(((e.clientX - r.left) / k - L) / (x(1) - x(0)))));
+    dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(weeks[i])); dot.setAttribute('visibility', 'visible');
+    tip.textContent = 'Week ' + (i + 1) + ': ' + fmt.format(weeks[i]);
+    tip.style.left = Math.max(55, Math.min(r.width - 55, x(i) * k)) + 'px'; tip.style.top = y(weeks[i]) * k + 'px'; tip.hidden = false;
+  });
+  box.addEventListener('pointerleave', function () { tip.hidden = true; dot.setAttribute('visibility', 'hidden'); });
+})();
+</script>
+</body>
+</html>

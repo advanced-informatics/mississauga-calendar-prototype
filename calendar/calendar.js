@@ -207,6 +207,7 @@
     el('month-collections').hidden = !state.upcoming;
     if (state.upcoming) renderMonth();
     show('result', el('change-address'));
+    window.track(state.upcoming ? 'schedule_shown' : 'not_serviced', { area: address.area });
   }
 
   function renderMonth() {
@@ -441,7 +442,7 @@
     e.preventDefault();
     var found = matches(input.value);
     if (found.length === 1) showAddress(found[0]);
-    else if (!found.length) { list.hidden = true; notFound.hidden = false; reportHeight(); }
+    else if (!found.length) { list.hidden = true; notFound.hidden = false; reportHeight(); window.track('address_not_found'); }
     else renderSuggestions();
   });
   el('change-address').addEventListener('click', function () {
@@ -557,6 +558,7 @@
     el('reminder-done').hidden = false;
     el('reminder-done').focus();
     reportHeight();
+    window.track('reminder_sign_up', { channel: channels.filter(function (c) { return el('ch-' + c.key).checked; }).map(function (c) { return c.key; }).join(' and ') });
   });
   el('open-reminder').addEventListener('click', function () {
     buildReminderForm();
@@ -591,6 +593,9 @@
     icsUrl = URL.createObjectURL(new Blob([buildIcs()], { type: 'text/calendar' }));
     Array.prototype.forEach.call(document.querySelectorAll('.ics-link'), function (a) { a.href = icsUrl; });
     show('calendar', el('calendar-back'));
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.ics-link'), function (a) {
+    a.addEventListener('click', function () { window.track('calendar_download', { app: a.dataset.app }); });
   });
   el('calendar-back').addEventListener('click', function () { show('result', el('open-calendar')); });
 
@@ -701,6 +706,7 @@
     var sheet = el('print-sheet');
     sheet.innerHTML = '';
     sheet.appendChild(printYear());
+    window.track('calendar_print');
     window.print();
   });
 })();

@@ -1,6 +1,7 @@
 // Test addresses: real Mississauga street names with made-up house numbers. Shown as "<street>, Mississauga",
 // with no postal code (City, 29 Oct). Collection rules are invented. No WIS or City data.
 // Each address has a weekday (0 = Sunday) and which week of the two-week cycle recycling falls on.
+// The area is illustrative; usage events carry it in place of the address (analytics.js).
 // Garbage and recycling alternate weekly; organics are collected every week.
 // Addresses with no City collection still appear in the search, with a reason (noService) that picks the message.
 // Descriptions, reason wording and links are placeholders, not City content.
@@ -55,13 +56,13 @@ window.CALENDAR_DATA = {
   ],
   monthsAhead: 12,
   addresses: [
-    { id: 'a0', label: '300 City Centre Drive, Mississauga', weekday: 5, recyclingWeek: 1 },
-    { id: 'a1', label: '245 Queen Street South, Mississauga', weekday: 5, recyclingWeek: 0 },
-    { id: 'a2', label: '85 Lakeshore Road East, Mississauga', weekday: 3, recyclingWeek: 1 },
-    { id: 'a3', label: '95 Lakeshore Road East, Mississauga', weekday: 3, recyclingWeek: 1 },
-    { id: 'a4', label: '3420 Mississauga Road, Mississauga', weekday: 1, recyclingWeek: 0 },
-    { id: 'a5', label: '6900 Airport Road, Mississauga', weekday: null, recyclingWeek: 0, noService: 'development' },
-    { id: 'a6', label: '3115 Argentia Road, Mississauga', weekday: null, recyclingWeek: 0, noService: 'business' },
-    { id: 'a7', label: '4090 Confederation Parkway, Mississauga', weekday: null, recyclingWeek: 0, noService: 'condo' }
+    { id: 'a0', area: 'City Centre', label: '300 City Centre Drive, Mississauga', weekday: 5, recyclingWeek: 1 },
+    { id: 'a1', area: 'Streetsville', label: '245 Queen Street South, Mississauga', weekday: 5, recyclingWeek: 0 },
+    { id: 'a2', area: 'Port Credit', label: '85 Lakeshore Road East, Mississauga', weekday: 3, recyclingWeek: 1 },
+    { id: 'a3', area: 'Port Credit', label: '95 Lakeshore Road East, Mississauga', weekday: 3, recyclingWeek: 1 },
+    { id: 'a4', area: 'Erin Mills', label: '3420 Mississauga Road, Mississauga', weekday: 1, recyclingWeek: 0 },
+    { id: 'a5', area: 'Malton', label: '6900 Airport Road, Mississauga', weekday: null, recyclingWeek: 0, noService: 'development' },
+    { id: 'a6', area: 'Meadowvale', label: '3115 Argentia Road, Mississauga', weekday: null, recyclingWeek: 0, noService: 'business' },
+    { id: 'a7', area: 'City Centre', label: '4090 Confederation Parkway, Mississauga', weekday: null, recyclingWeek: 0, noService: 'condo' }
   ]
 };

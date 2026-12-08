@@ -97,7 +97,7 @@
       <div id="reminder-done" class="confirm" hidden tabindex="-1">
         <p class="confirm__title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><strong>You're signed up.</strong></p>
         <p id="reminder-summary"></p>
-        <p class="small">Prototype only: nothing has been sent or stored.</p>
+        <p class="small">Prototype only: your details haven't been sent or stored.</p>
         <button type="button" class="btn btn--outline" id="reminder-finish">Back to schedule</button>
       </div>
     </section>
@@ -132,12 +132,14 @@
       </div>
       <p class="small">Prototype: each application option downloads the same calendar file. The live version would use each application's own way of adding a calendar.</p>
     </section>
+    <p class="small" id="analytics-note" hidden>Prototype: visits and clicks are counted with Google Analytics, without cookies. The address you choose and your contact details aren't sent, only the area.</p>
   </div>
 
   <!-- Filled in when "Print calendar" is chosen; only this shows on paper. -->
   <div id="print-sheet" class="print-sheet"></div>
 
   <script src="data.js"></script>
+  <script src="analytics.js"></script>
   <script src="calendar.js"></script>
 </body>
 </html>

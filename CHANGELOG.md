@@ -2,6 +2,12 @@
 
 Versions of the collection calendar prototype. Front end only, with fake data; designs by WIS's designer (Figma file "Mississauga Calendar Design").
 
+## v0.9.0 (8 December 2026)
+
+- Ready to count how the calendar is used: schedule shown, address not serviced, address not found, reminder sign-up, download and print. It is switched off until a Google Analytics test account is added.
+- When it is on, a note in the calendar says so. The address, what was typed and contact details are never sent, only the area, and no cookies are set.
+- An example page shows what the City could see from this, with made-up figures.
+
 ## v0.8.0 (8 December 2026)
 
 - Print calendar now fits 12 months on one page, in place of one month to a page. It starts from this month, on Letter paper in landscape.
