@@ -2,6 +2,14 @@
 
 Versions of the collection calendar prototype. Front end only, with fake data; designs by WIS's designer (Figma file "Mississauga Calendar Design").
 
+## v0.6.1 (8 December 2026)
+
+Two updates from the design.
+
+- A moved collection now follows the design: under the waste types, with an info icon and the usual day in bold, "Collection moved from Friday, December 25 (Christmas Day)".
+- The calendar view highlights the next collection date.
+- How a holiday itself looks in the calendar view is still a mock, until it is drawn. The holidays and the rule for moving collections are still illustrative.
+
 ## v0.6.0 (26 November 2026)
 
 Holidays, as a mock to show the idea. It will be updated once the designer has drawn how holidays look.

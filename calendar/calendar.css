@@ -87,7 +87,9 @@ a { color: var(--action); }
   padding: calc(var(--u) * 3) calc(var(--u) * 4); background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer;
 }
 .card__date { font-weight: 700; line-height: 1.2; margin: 2px 0 calc(var(--u) * 2); }
-.card__note { font-size: var(--fs-small); color: var(--muted); margin: -4px 0 calc(var(--u) * 2); }
+.card__note { display: flex; align-items: center; gap: 8px; line-height: 1.2; padding: calc(var(--u) * 2) 0; }
+.card__note svg { width: 18px; height: 18px; flex: none; fill: #2297af; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.card__note circle { stroke: none; }
 .card__chevron { width: 20px; height: 20px; flex: none; margin-top: 2px; fill: none; stroke: var(--muted); stroke-width: 2; transition: transform .15s; }
 .card__toggle[aria-expanded="true"] .card__chevron { transform: rotate(180deg); }
 .types { list-style: none; margin: 0; padding: 0; }
@@ -173,6 +175,7 @@ a { color: var(--action); }
 .grid__cell.is-other { background: var(--panel); }
 .grid__cell.is-other .grid__num, .grid__cell.is-other .grid__type { opacity: .55; }
 .grid__cell.is-today .grid__num { font-weight: 700; border: 1px solid var(--ink); border-radius: 50%; }
+.grid__cell.is-next .grid__num { font-weight: 700; color: #1899b3; }
 .grid__cell.is-holiday { background: #fbf3e4; }
 .grid__holiday { font-size: var(--fs-xs); line-height: 1.2; color: var(--muted); margin-bottom: 2px; }
 .grid__types { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }

@@ -72,7 +72,17 @@
     return out;
   }
   function movedNote(item) {
-    return 'Moved from ' + dateFmt.format(item.movedFrom) + ' (' + item.holiday + ')';
+    return 'Collection moved from ' + dateFmt.format(item.movedFrom) + ' (' + item.holiday + ')';
+  }
+  // The same words on a card, with an info icon and the usual day in bold (Figma 236:2678).
+  function movedLine(item) {
+    var line = make('div', 'card__note');
+    line.innerHTML = '<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8.5"/><path d="M9 4.8v5M9 12.6v.4"/></svg>';
+    var text = make('span', '', 'Collection moved from ');
+    text.appendChild(make('strong', '', dateFmt.format(item.movedFrom)));
+    text.appendChild(document.createTextNode(' (' + item.holiday + ')'));
+    line.appendChild(text);
+    return line;
   }
   function lastDay() {
     var last = state.months[state.months.length - 1];
@@ -134,9 +144,9 @@
     toggle.setAttribute('aria-controls', id);
     var body = make('div');
     body.appendChild(make('div', 'card__date', dateFmt.format(item.date)));
-    if (item.holiday) body.appendChild(make('div', 'card__note', movedNote(item)));
     var summary = typesList(item.types);
     body.appendChild(summary);
+    if (item.holiday) body.appendChild(movedLine(item));
     toggle.appendChild(body);
     toggle.insertAdjacentHTML('beforeend', '<svg class="card__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
     var more = details(item.types);
@@ -242,6 +252,9 @@
       var cell = make('div', 'grid__cell');
       if (d.getMonth() !== m.getMonth()) cell.classList.add('is-other');
       if (d.getTime() === today.getTime()) cell.classList.add('is-today');
+      // The next collection's date stands out (Figma 204:2023).
+      var isNext = state.upcoming && d.toDateString() === state.upcoming.date.toDateString();
+      if (isNext) cell.classList.add('is-next');
       var num = make('span', 'grid__num', String(d.getDate()));
       cell.appendChild(num);
       var holiday = holidayOn(d);
@@ -253,7 +266,7 @@
       var types = c ? c.types : [];
       if (types.length) {
         var ul = make('ul', 'grid__types');
-        var dayLabel = longDayFmt.format(d) + (c.holiday ? ', moved for ' + c.holiday : '');
+        var dayLabel = longDayFmt.format(d) + (c.holiday ? ', moved for ' + c.holiday : '') + (isNext ? ', next collection' : '');
         types.forEach(function (key) {
           var li = make('li');
           var b = make('button', 'grid__type');

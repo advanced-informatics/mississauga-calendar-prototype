@@ -41,7 +41,7 @@ test('holidays (mock): a collection moves a day later, with a note, and the grid
   await page.locator('#month-btn').click();
   await page.getByRole('option', { name: 'December 2026' }).click();
   const moved = page.locator('#month-collections .card').filter({ hasText: 'Saturday, December 26' });
-  await expect(moved).toContainText('Moved from Friday, December 25 (Christmas Day)');
+  await expect(moved).toContainText('Collection moved from Friday, December 25 (Christmas Day)');
 
   await page.getByRole('button', { name: 'Calendar view' }).click();
   await expect(page.locator('.grid__cell.is-holiday')).toHaveCount(3); // 25 and 28 Dec, and 1 Jan in the last row
@@ -54,7 +54,7 @@ test('holidays (mock): a Monday holiday moves a Monday collection to Tuesday', a
   await page.locator('#month-btn').click();
   await page.getByRole('option', { name: 'May 2027' }).click();
   await expect(page.locator('#month-collections .card').filter({ hasText: 'Tuesday, May 25' }))
-    .toContainText('Moved from Monday, May 24 (Victoria Day)');
+    .toContainText('Collection moved from Monday, May 24 (Victoria Day)');
 });
 
 test('calendar view: month grid, and a waste type opens a popover that Escape closes', async ({ page }) => {
@@ -88,3 +88,14 @@ for (const [typed, label, reason] of noService) {
     await expect(page.getByRole('heading', { name: 'Future collections' })).toBeHidden();
   });
 }
+
+test('calendar view: only the next collection date is highlighted, and it matches the upcoming card', async ({ page }) => {
+  await selectAddress(page, '300 city', '300 City Centre Drive, Mississauga');
+  const date = await page.locator('.card--next .card__date').textContent();
+  await page.getByRole('button', { name: /calendar view/i }).click();
+  const next = page.locator('.grid__cell.is-next');
+  await expect(next).toHaveCount(1);
+  await expect(next.locator('.grid__num')).toHaveText(date.match(/\d+$/)[0]);
+  await expect(next.locator('.grid__num')).toHaveCSS('color', 'rgb(24, 153, 179)');
+  await expect(next.getByRole('button').first()).toHaveAccessibleName(/next collection$/);
+});
