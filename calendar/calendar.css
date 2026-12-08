@@ -179,8 +179,8 @@ a { color: var(--action); }
 .grid__cell.is-today .grid__num { font-weight: 700; border: 1px solid var(--ink); border-radius: 50%; }
 .grid__cell.is-next .grid__num { font-weight: 700; color: #1899b3; }
 /* Holidays and moved days in the grid aren't drawn yet: carried over from the moved collection note (Figma 236:2678). */
-.grid__moved { position: absolute; top: 6px; left: 5px; line-height: 0; }
-.grid__moved svg { width: 14px; height: 14px; }
+.grid__moved { position: absolute; top: 1px; left: 0; width: 24px; height: 24px; padding: 0; border: 0; background: none; line-height: 0; cursor: pointer; }
+.grid__moved svg { width: 16px; height: 16px; }
 .grid__holiday { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .grid__cell.is-holiday::before, .holiday-key li::before { content: ""; width: 10px; height: 10px; flex: none; border: 2px solid #2297af; border-radius: 50%; }
 .grid__cell.is-holiday::before { position: absolute; top: 8px; left: 7px; }

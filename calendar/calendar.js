@@ -236,6 +236,15 @@
   // --- Calendar view: month grid, Monday first, with the next month's days greyed (Figma 204:2412) ---
   var dayNames = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
   var longDayFmt = new Intl.DateTimeFormat('en-CA', { weekday: 'long', month: 'long', day: 'numeric' });
+  // On a day a collection moved to, the icon opens the same message as the list view.
+  function movedButton(item) {
+    var b = make('button', 'grid__moved');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Collection moved, ' + longDayFmt.format(item.date));
+    b.innerHTML = infoIcon;
+    b.addEventListener('click', function (e) { e.stopPropagation(); openPopover(b, null, item); });
+    return b;
+  }
   function monthGrid(m) {
     var today = dayStart(new Date());
     var start = new Date(m.getFullYear(), m.getMonth(), 1);
@@ -268,11 +277,7 @@
       var c = byDay[d.toDateString()];
       var types = c ? c.types : [];
       if (types.length) {
-        if (c.holiday) {
-          var moved = make('span', 'grid__moved');
-          moved.innerHTML = infoIcon;
-          cell.appendChild(moved);
-        }
+        if (c.holiday) cell.appendChild(movedButton(c));
         var ul = make('ul', 'grid__types');
         var dayLabel = longDayFmt.format(d) + (c.holiday ? ', moved for ' + c.holiday : '') + (isNext ? ', next collection' : '');
         types.forEach(function (key) {
@@ -303,7 +308,7 @@
     return frag;
   }
 
-  // --- Waste-type popover in the calendar view ---
+  // --- Popover in the calendar view: a waste type, or (no key) why the day's collection moved ---
   var popover = null, popoverFrom = null;
   function closePopover() {
     if (!popover) return;
@@ -315,14 +320,14 @@
   }
   function openPopover(from, key, item) {
     closePopover();
-    var t = data.wasteTypes[key];
+    var t = key && data.wasteTypes[key], title = t ? t.label : longDayFmt.format(item.date);
     popover = make('div', 'popover');
     popover.setAttribute('role', 'dialog');
-    popover.setAttribute('aria-label', t.label);
+    popover.setAttribute('aria-label', title);
     var head = make('div', 'popover__head');
     var name = make('div', 'detail__name');
-    name.appendChild(dot(key));
-    name.appendChild(document.createTextNode(t.label));
+    if (t) name.appendChild(dot(key));
+    name.appendChild(document.createTextNode(title));
     head.appendChild(name);
     var x = make('button', 'popover__close');
     x.type = 'button';
@@ -332,11 +337,13 @@
     head.appendChild(x);
     popover.appendChild(head);
     if (item.holiday) popover.appendChild(movedLine(item));
-    popover.appendChild(make('p', '', t.description));
-    var a = make('a', '', 'Find out more');
-    a.href = t.link;
-    a.setAttribute('aria-label', 'Find out more about ' + t.label.toLowerCase());
-    popover.appendChild(a);
+    if (t) {
+      popover.appendChild(make('p', '', t.description));
+      var a = make('a', '', 'Find out more');
+      a.href = t.link;
+      a.setAttribute('aria-label', 'Find out more about ' + t.label.toLowerCase());
+      popover.appendChild(a);
+    }
 
     var box = el('month-collections');
     box.appendChild(popover);

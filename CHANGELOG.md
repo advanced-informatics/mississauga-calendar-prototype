@@ -2,6 +2,10 @@
 
 Versions of the collection calendar prototype. Front end only, with fake data; designs by WIS's designer (Figma file "Mississauga Calendar Design").
 
+## v0.6.2 (8 December 2026)
+
+- Calendar view: the info icon on a moved day is now a button. It opens the same message as the list view, "Collection moved from Friday, December 25 (Christmas Day)". Not drawn yet, so still to be checked by the designer.
+
 ## v0.6.1 (8 December 2026)
 
 Updates from the design.

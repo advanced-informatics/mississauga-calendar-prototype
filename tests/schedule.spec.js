@@ -107,6 +107,11 @@ test('calendar view: a moved day has an icon and its pop-up says why; holidays a
   await page.getByRole('option', { name: 'December 2026' }).click();
   const organics = page.getByRole('button', { name: /^Organics, Saturday, December 26/ });
   await expect(page.locator('.grid__cell').filter({ has: organics }).locator('.grid__moved')).toBeVisible();
+  const icon = page.getByRole('button', { name: 'Collection moved, Saturday, December 26' });
+  await icon.click();
+  await expect(page.getByRole('dialog', { name: 'Saturday, December 26' })).toContainText('Collection moved from Friday, December 25 (Christmas Day)');
+  await page.keyboard.press('Escape');
+  await expect(icon).toBeFocused();
   await organics.click();
   await expect(page.getByRole('dialog')).toContainText('Collection moved from Friday, December 25 (Christmas Day)');
   await page.keyboard.press('Escape');
