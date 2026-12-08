@@ -321,14 +321,17 @@
   function openPopover(from, key, item) {
     closePopover();
     var t = key && data.wasteTypes[key], title = t ? t.label : longDayFmt.format(item.date);
-    popover = make('div', 'popover');
+    popover = make('div', 'popover' + (t ? '' : ' popover--note'));
     popover.setAttribute('role', 'dialog');
     popover.setAttribute('aria-label', title);
     var head = make('div', 'popover__head');
     var name = make('div', 'detail__name');
-    if (t) name.appendChild(dot(key));
-    name.appendChild(document.createTextNode(title));
-    head.appendChild(name);
+    // Why a collection moved is one compact row, with no title: the pop-up sits on its day.
+    if (t) {
+      name.appendChild(dot(key));
+      name.appendChild(document.createTextNode(title));
+    }
+    head.appendChild(t ? name : movedLine(item));
     var x = make('button', 'popover__close');
     x.type = 'button';
     x.setAttribute('aria-label', 'Close');
@@ -336,7 +339,7 @@
     x.addEventListener('click', closePopover);
     head.appendChild(x);
     popover.appendChild(head);
-    if (item.holiday) popover.appendChild(movedLine(item));
+    if (t && item.holiday) popover.appendChild(movedLine(item));
     if (t) {
       popover.appendChild(make('p', '', t.description));
       var a = make('a', '', 'Find out more');
