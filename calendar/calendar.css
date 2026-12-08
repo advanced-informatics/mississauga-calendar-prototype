@@ -224,29 +224,34 @@ a { color: var(--action); }
 @media (min-width: 577px) { .app-list { max-width: 375px; } }
 .divider { border: 0; border-top: 1px solid #c2c2c2; margin: 0 0 calc(var(--u) * 4); }
 .print-sheet { display: none; }
-/* Wall calendar: one month to a page. Sized for Letter, landscape (City of Mississauga residents); it also fits A4. */
-/* No page margin: the browser then has no room to add its own date, title and address. Each month has its own margin instead. */
+/* Wall calendar: 12 months on one page. Sized for Letter, landscape (City of Mississauga residents); it also fits A4. */
+/* No page margin: the browser then has no room to add its own date, title and address. The sheet has its own margin instead. */
 @page { size: letter landscape; margin: 0; }
 @media print {
   .cal { display: none; }
   .print-sheet { display: block; color: #000; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .wall { break-inside: avoid; padding: 0.5in 0.55in 0; }
-  .wall + .wall { break-before: page; }
-  .wall__head { display: flex; align-items: center; justify-content: space-between; height: 0.8in; padding: 0 0.2in; border-radius: 6pt; background: #00629b; color: #fff; }
-  .wall__brand strong { display: block; font-size: 20pt; line-height: 1.1; }
-  .wall__brand span { font-size: 12pt; }
-  .wall__head h2 { margin: 0; font-size: 28pt; line-height: 1; }
-  .wall__address { margin: 0; height: 0.36in; line-height: 0.36in; font-size: 12pt; }
+  .wall { break-inside: avoid; padding: 0.35in 0.45in 0; }
+  .wall__head { display: flex; align-items: center; justify-content: space-between; height: 0.55in; padding: 0 0.2in; border-radius: 6pt; background: #00629b; color: #fff; }
+  .wall__brand strong { display: block; font-size: 16pt; line-height: 1.1; }
+  .wall__brand span { display: block; font-size: 10pt; line-height: 1.2; }
+  .wall__head h1 { margin: 0; font-size: 17pt; line-height: 1; color: inherit; }
+  .wall__info { display: flex; align-items: center; justify-content: space-between; height: 0.32in; font-size: 10pt; }
+  .wall__address { margin: 0; }
+  .wall__key { display: flex; gap: 10pt; margin: 0; padding: 0; list-style: none; }
+  .wall__key li { display: flex; align-items: center; gap: 3pt; }
+  .wall__type { display: inline-block; width: 9pt; border-radius: 1.5pt; color: #fff; font-size: 7.5pt; font-weight: 700; line-height: 9pt; text-align: center; }
+  .wall__swatch { width: 9pt; height: 9pt; border: 0.5pt solid #0d5a6b; background: #bfe3ea; }
+  .wall__months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.08in 0.16in; }
+  .wall__month h2 { margin: 0; height: 0.2in; font-size: 10.5pt; line-height: 0.2in; color: #00629b; }
   .wall table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  .wall th { height: 0.3in; padding: 0; border: 1px solid #8a959e; background: var(--panel); font-size: 11pt; }
-  .wall td { height: calc(5.2in / var(--weeks)); padding: 4pt 5pt; border: 1px solid #8a959e; vertical-align: top; line-height: 1.2; }
-  .wall td.is-other { background: var(--panel); color: #767676; }
-  .wall__num { text-align: right; font-size: 15pt; font-weight: 700; line-height: 1; }
-  .is-other .wall__num { font-weight: 400; }
-  .wall .types { margin-top: 3pt; }
-  .wall .types li { font-size: 12pt; gap: 5pt; padding: 1pt 0; }
-  .wall td.is-holiday { background: #dff1f5; }
-  .wall__holiday { font-size: 10pt; font-weight: 700; color: #0d5a6b; }
-  .wall__moved { margin-top: 2pt; font-size: 8.5pt; text-wrap: balance; }
-  .wall__foot { margin: 6pt 0 0; font-size: 8.5pt; color: #444; }
+  .wall th { height: 0.14in; padding: 0; background: var(--panel); border: 0.5pt solid #b4bcc3; font-size: 7pt; line-height: 1; }
+  .wall td { height: 0.28in; padding: 1.5pt 0 0; border: 0.5pt solid #b4bcc3; vertical-align: top; text-align: center; }
+  .wall td.is-other { background: var(--panel); }
+  .wall td.is-holiday { background: #bfe3ea; }
+  .wall__num { font-size: 7.5pt; line-height: 8pt; }
+  .is-collection .wall__num, .is-holiday .wall__num { font-weight: 700; }
+  .wall__types { display: flex; justify-content: center; gap: 1pt; }
+  .wall__holidays { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3pt 8pt; margin: 6pt 0 0; padding: 0; list-style: none; font-size: 7.5pt; line-height: 1.2; }
+  .wall__holidays strong, .wall__holidays span { display: block; }
+  .wall__foot { margin: 4pt 0 0; font-size: 7pt; line-height: 1.2; color: #444; }
 }

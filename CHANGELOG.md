@@ -2,6 +2,13 @@
 
 Versions of the collection calendar prototype. Front end only, with fake data; designs by WIS's designer (Figma file "Mississauga Calendar Design").
 
+## v0.8.0 (8 December 2026)
+
+- Print calendar now fits 12 months on one page, in place of one month to a page. It starts from this month, on Letter paper in landscape.
+- Each collection day has a letter for each waste type (G, R, O) with a key at the top, so it reads in black and white.
+- Holidays are shaded, and a moved collection has a star. The holidays are listed at the bottom, with the old and new days where a collection moves.
+- Still to be checked by the designer.
+
 ## v0.7.2 (8 December 2026)
 
 - Holidays stand out in the calendar view and on the printed calendar: the day is shaded pale teal, with the holiday's name in a darker teal. Still to be checked by the designer.

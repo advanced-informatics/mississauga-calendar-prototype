@@ -594,67 +594,113 @@
   });
   el('calendar-back').addEventListener('click', function () { show('result', el('open-calendar')); });
 
-  // --- Print: a wall calendar, one month to a landscape page, in the style of the calendar view ---
-  // Waste types are written out, so it reads in black and white.
+  // --- Print: a wall calendar, 12 months on one landscape page ---
+  // Each collection day has a letter per waste type, explained in the key, so it reads in black and white.
   var fullDayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   var printedFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
-  function printMonth(m) {
-    var page = make('section', 'wall');
-    var head = make('div', 'wall__head');
-    // The City's name in text stands in for its logo.
-    var brand = make('div', 'wall__brand');
-    brand.appendChild(make('strong', '', 'Mississauga'));
-    brand.appendChild(make('span', '', 'Waste collection calendar'));
-    head.appendChild(brand);
-    head.appendChild(make('h2', '', monthFmt.format(m)));
-    page.appendChild(head);
-    var address = make('p', 'wall__address', 'Collection days for ');
-    address.appendChild(make('strong', '', state.address.label));
-    page.appendChild(address);
-
-    var monthEnd = new Date(m.getFullYear(), m.getMonth() + 1, 0), byDay = {};
-    collectionsFor(state.address, m, monthEnd).forEach(function (c) { byDay[c.date.toDateString()] = c; });
-    var before = (m.getDay() + 6) % 7, weeks = Math.ceil((before + monthEnd.getDate()) / 7);
+  var shortFmt = new Intl.DateTimeFormat('en-CA', { weekday: 'short', month: 'short', day: 'numeric' });
+  function letter(key) {
+    var type = data.wasteTypes[key], n = make('span', 'wall__type', type.label.charAt(0));
+    n.style.background = type.colour;
+    return n;
+  }
+  function printMonth(m, byDay) {
+    var month = make('section', 'wall__month');
+    month.appendChild(make('h2', '', monthFmt.format(m)));
+    var before = (m.getDay() + 6) % 7, days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
     var table = make('table'), thead = make('thead'), tbody = make('tbody'), names = make('tr');
     fullDayNames.forEach(function (n) {
-      var th = make('th', '', n);
+      var th = make('th', '', n.slice(0, 2));
       th.scope = 'col';
+      th.abbr = n;
       names.appendChild(th);
     });
     thead.appendChild(names);
     table.appendChild(thead);
     table.appendChild(tbody);
-    table.style.setProperty('--weeks', weeks);
-    for (var w = 0; w < weeks; w++) {
+    for (var w = 0; w < Math.ceil((before + days) / 7); w++) {
       var tr = make('tr');
       for (var i = 0; i < 7; i++) {
-        var d = new Date(m.getFullYear(), m.getMonth(), 1 - before + w * 7 + i);
-        var other = d.getMonth() !== m.getMonth();
-        var td = make('td', other ? 'is-other' : '');
-        td.appendChild(make('div', 'wall__num', String(d.getDate())));
-        if (!other) {
-          if (holidayOn(d)) {
-            td.className = 'is-holiday';
-            td.appendChild(make('div', 'wall__holiday', holidayOn(d)));
-          }
-          var c = byDay[d.toDateString()];
+        var n = 1 - before + w * 7 + i, td = make('td');
+        if (n < 1 || n > days) {
+          td.className = 'is-other';
+        } else {
+          var d = new Date(m.getFullYear(), m.getMonth(), n), c = byDay[d.toDateString()];
+          td.appendChild(make('div', 'wall__num', n + (c && c.holiday ? '*' : '')));
+          if (holidayOn(d)) td.classList.add('is-holiday');
           if (c) {
-            td.appendChild(typesList(c.types));
-            if (c.holiday) td.appendChild(make('div', 'wall__moved', 'Moved from ' + dateFmt.format(c.movedFrom)));
+            td.classList.add('is-collection');
+            var types = make('div', 'wall__types');
+            c.types.forEach(function (key) { types.appendChild(letter(key)); });
+            td.appendChild(types);
           }
         }
         tr.appendChild(td);
       }
       tbody.appendChild(tr);
     }
-    page.appendChild(table);
+    month.appendChild(table);
+    return month;
+  }
+  function printYear() {
+    var months = state.months.slice(0, 12), first = months[0], lastMonth = months[11];
+    var end = new Date(lastMonth.getFullYear(), lastMonth.getMonth() + 1, 0), byDay = {};
+    var collections = collectionsFor(state.address, first, end);
+    collections.forEach(function (c) { byDay[c.date.toDateString()] = c; });
+
+    var page = make('div', 'wall');
+    var head = make('div', 'wall__head');
+    // The City's name in text stands in for its logo.
+    var brand = make('div', 'wall__brand');
+    brand.appendChild(make('strong', '', 'Mississauga'));
+    brand.appendChild(make('span', '', 'Waste collection calendar'));
+    head.appendChild(brand);
+    head.appendChild(make('h1', '', monthFmt.format(first) + ' to ' + monthFmt.format(lastMonth)));
+    page.appendChild(head);
+
+    var info = make('div', 'wall__info');
+    var address = make('p', 'wall__address', 'Collection days for ');
+    address.appendChild(make('strong', '', state.address.label));
+    info.appendChild(address);
+    var key = make('ul', 'wall__key');
+    function keyItem(sample, text) {
+      var li = make('li');
+      li.appendChild(sample);
+      li.appendChild(document.createTextNode(text));
+      key.appendChild(li);
+    }
+    Object.keys(data.wasteTypes).forEach(function (k) { keyItem(letter(k), data.wasteTypes[k].label); });
+    keyItem(make('span', 'wall__swatch'), 'Holiday');
+    keyItem(make('strong', '', '*'), 'Moved collection');
+    info.appendChild(key);
+    page.appendChild(info);
+
+    var grid = make('div', 'wall__months');
+    months.forEach(function (m) { grid.appendChild(printMonth(m, byDay)); });
+    page.appendChild(grid);
+
+    // Every holiday in the 12 months and, where it moves this address's collection, the old and new days.
+    var list = make('ul', 'wall__holidays');
+    for (var d = new Date(first); d <= end; d.setDate(d.getDate() + 1)) {
+      if (!holidayOn(d)) continue;
+      var li = make('li');
+      li.appendChild(make('strong', '', holidayOn(d) + ', ' + shortFmt.format(d).replace(/^\w+\.?,? /, '')));
+      collections.forEach(function (c) {
+        var gap = Math.round((c.date - d) / 86400000);
+        if (c.holiday === holidayOn(d) && gap > 0 && gap < 7) {
+          li.appendChild(make('span', '', shortFmt.format(c.movedFrom) + ' moves to ' + shortFmt.format(c.date)));
+        }
+      });
+      list.appendChild(li);
+    }
+    page.appendChild(list);
     page.appendChild(make('p', 'wall__foot', 'Printed ' + printedFmt.format(new Date()) + '. Prototype: test data only.'));
     return page;
   }
   el('print-calendar').addEventListener('click', function () {
     var sheet = el('print-sheet');
     sheet.innerHTML = '';
-    state.months.forEach(function (m) { sheet.appendChild(printMonth(m)); });
+    sheet.appendChild(printYear());
     window.print();
   });
 })();

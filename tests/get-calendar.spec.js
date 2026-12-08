@@ -29,32 +29,41 @@ test('the calendar file holds the collections for the address', async ({ page })
   expect(ics).toContain('LOCATION:300 City Centre Drive\\, Mississauga');
 });
 
-test('print gives a wall calendar: one month to a landscape page, with holidays and moved collections', async ({ page }) => {
+test('print gives a wall calendar: 12 months on one landscape page, with holidays and moved collections', async ({ page }) => {
   await page.evaluate(() => { window.print = () => { window.printed = true; }; });
   await page.getByRole('button', { name: 'Print calendar' }).click();
   expect(await page.evaluate(() => window.printed)).toBe(true);
   await page.emulateMedia({ media: 'print' });
-  const months = page.locator('.wall');
-  await expect(months).toHaveCount(13);
+  const months = page.locator('.wall__month');
+  await expect(months).toHaveCount(12);
+  await expect(page.locator('.wall__head h1')).toHaveText('October 2026 to September 2027');
   await expect(months.first().locator('h2')).toHaveText('October 2026');
-  await expect(months.last().locator('h2')).toHaveText('October 2027');
-  await expect(months.first().locator('.wall__head')).toContainText('Waste collection calendar');
-  await expect(months.first().locator('.wall__address')).toHaveText('Collection days for 300 City Centre Drive, Mississauga');
+  await expect(months.last().locator('h2')).toHaveText('September 2027');
+  await expect(page.locator('.wall__head')).toContainText('Waste collection calendar');
+  await expect(page.locator('.wall__address')).toHaveText('Collection days for 300 City Centre Drive, Mississauga');
+  await expect(page.locator('.wall__key li')).toHaveText(['GGarbage', 'RRecycling', 'OOrganics', 'Holiday', '*Moved collection']);
   const day = (month, n) => months.nth(month).locator('td:not(.is-other)').nth(n - 1);
-  await expect(day(1, 6).locator('li')).toHaveText(['Recycling', 'Organics']); // Friday, November 6
-  await expect(day(2, 25)).toContainText('Christmas Day');
-  await expect(day(2, 25)).toHaveCSS('background-color', 'rgb(223, 241, 245)');
-  await expect(day(2, 25).locator('li')).toHaveCount(0);
-  await expect(day(2, 26)).toContainText('Moved from Friday, December 25');
+  await expect(day(1, 6).locator('.wall__type')).toHaveText(['R', 'O']); // Friday, November 6
+  await expect(day(2, 25)).toHaveCSS('background-color', 'rgb(191, 227, 234)');
+  await expect(day(2, 25).locator('.wall__type')).toHaveCount(0);
+  await expect(day(2, 26).locator('.wall__num')).toHaveText('26*');
+  await expect(day(2, 26).locator('.wall__type')).toHaveCount(2);
+  const christmas = page.locator('.wall__holidays li').filter({ hasText: 'Christmas Day' });
+  await expect(christmas).toContainText(/Dec\.? 25 moves to .*Dec\.? 26/);
+});
 
-  // The table stays clear of the right edge of the printed area, so its border isn't cut off.
-  const room = await months.evaluateAll((all) => Math.min(...all.map((m) => document.documentElement.clientWidth - m.querySelector('table').getBoundingClientRect().right)));
-  expect(room).toBeGreaterThanOrEqual(page.viewportSize().width < 577 ? -Infinity : 8); // a phone screen is narrower than the paper
-
-  // On paper: 13 landscape Letter pages, so no month spills onto a second page.
-  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
-  expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(13);
-  expect(new Set(pdf.match(/\/MediaBox\s*\[[^\]]*\]/g))).toEqual(new Set(['/MediaBox [0 0 792 612]']));
+test('the wall calendar stays on one Letter page whichever month it is printed', async ({ page }) => {
+  for (let m = 0; m < 12; m++) {
+    await page.clock.setFixedTime(new Date(2026, 9 + m, 15, 10));
+    await page.reload();
+    await page.evaluate(() => { window.print = () => {}; });
+    await selectAddress(page, '300 city', '300 City Centre Drive, Mississauga');
+    await page.getByRole('button', { name: 'Get calendar' }).click();
+    await page.getByRole('button', { name: 'Print calendar' }).click();
+    const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+    expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+    expect(pdf).toMatch(/\/MediaBox\s*\[0 0 792 612\]/);
+  }
 });
 
 test('back returns to the schedule', async ({ page }) => {
