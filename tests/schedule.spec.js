@@ -46,6 +46,7 @@ test('holidays (mock): a collection moves a day later, with a note, and the grid
   await page.getByRole('button', { name: 'Calendar view' }).click();
   await expect(page.locator('.grid__cell.is-holiday')).toHaveCount(3); // 25 and 28 Dec, and 1 Jan in the last row
   await expect(page.locator('.grid__cell.is-holiday').first()).toContainText('Christmas Day');
+  await expect(page.locator('.grid__cell.is-holiday').first()).toHaveCSS('background-color', 'rgb(223, 241, 245)');
   await expect(page.getByRole('button', { name: 'Organics, Saturday, December 26, moved for Christmas Day' })).toBeVisible();
 });
 

@@ -181,7 +181,8 @@ a { color: var(--action); }
 /* Holidays and moved days in the grid aren't drawn yet: carried over from the moved collection note (Figma 236:2678). */
 .grid__moved { position: absolute; top: 1px; left: 0; width: 24px; height: 24px; padding: 0; border: 0; background: none; line-height: 0; cursor: pointer; }
 .grid__moved svg { width: 16px; height: 16px; }
-.grid__holiday { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.grid__cell.is-holiday { background: #dff1f5; }
+.grid__holiday { color: #0d5a6b; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .grid__cell.is-holiday::before, .holiday-key li::before { content: ""; width: 10px; height: 10px; flex: none; border: 2px solid #2297af; border-radius: 50%; }
 .grid__cell.is-holiday::before { position: absolute; top: 8px; left: 7px; }
 .holiday-key { list-style: none; margin: calc(var(--u) * 3) 0 0; padding: 0; font-size: var(--fs-small); }
@@ -189,7 +190,7 @@ a { color: var(--action); }
 @media (min-width: 720px) {
   .grid__holiday { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-size: 12.8px; line-height: 1.2; margin-bottom: 2px; }
 }
-@media (min-width: 993px) { .grid__holiday { font-size: var(--fs-xs); } }
+@media (min-width: 993px) { .grid__holiday { font-size: var(--fs-xs); font-weight: 700; } }
 @media (min-width: 720px) {
   .grid__cell.is-holiday::before, .holiday-key { display: none; }
 }
@@ -244,7 +245,8 @@ a { color: var(--action); }
   .is-other .wall__num { font-weight: 400; }
   .wall .types { margin-top: 3pt; }
   .wall .types li { font-size: 12pt; gap: 5pt; padding: 1pt 0; }
-  .wall__holiday { font-size: 10pt; font-style: italic; }
+  .wall td.is-holiday { background: #dff1f5; }
+  .wall__holiday { font-size: 10pt; font-weight: 700; color: #0d5a6b; }
   .wall__moved { margin-top: 2pt; font-size: 8.5pt; text-wrap: balance; }
   .wall__foot { margin: 6pt 0 0; font-size: 8.5pt; color: #444; }
 }

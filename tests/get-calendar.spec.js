@@ -43,6 +43,7 @@ test('print gives a wall calendar: one month to a landscape page, with holidays 
   const day = (month, n) => months.nth(month).locator('td:not(.is-other)').nth(n - 1);
   await expect(day(1, 6).locator('li')).toHaveText(['Recycling', 'Organics']); // Friday, November 6
   await expect(day(2, 25)).toContainText('Christmas Day');
+  await expect(day(2, 25)).toHaveCSS('background-color', 'rgb(223, 241, 245)');
   await expect(day(2, 25).locator('li')).toHaveCount(0);
   await expect(day(2, 26)).toContainText('Moved from Friday, December 25');
 

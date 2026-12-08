@@ -633,7 +633,10 @@
         var td = make('td', other ? 'is-other' : '');
         td.appendChild(make('div', 'wall__num', String(d.getDate())));
         if (!other) {
-          if (holidayOn(d)) td.appendChild(make('div', 'wall__holiday', holidayOn(d)));
+          if (holidayOn(d)) {
+            td.className = 'is-holiday';
+            td.appendChild(make('div', 'wall__holiday', holidayOn(d)));
+          }
           var c = byDay[d.toDateString()];
           if (c) {
             td.appendChild(typesList(c.types));

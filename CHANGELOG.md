@@ -2,6 +2,10 @@
 
 Versions of the collection calendar prototype. Front end only, with fake data; designs by WIS's designer (Figma file "Mississauga Calendar Design").
 
+## v0.7.2 (8 December 2026)
+
+- Holidays stand out in the calendar view and on the printed calendar: the day is shaded pale teal, with the holiday's name in a darker teal. Still to be checked by the designer.
+
 ## v0.7.1 (8 December 2026)
 
 - Print calendar: a proper header on each page, with Mississauga, "Waste collection calendar" and the month. The City's name is in text, in place of its logo.
