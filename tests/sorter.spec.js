@@ -191,13 +191,18 @@ test.describe('inside the host page', () => {
     await page.evaluate(() => history.back());
     await expect(inner(page).getByRole('heading', { level: 1, name: 'Special' })).toBeVisible();
   });
+});
 
-  test('the calendar and the sorter link to each other', async ({ page }) => {
-    test.skip(page.viewportSize().width < 769, 'no side menu below 769px');
-    await page.getByLabel('75%').check();
-    await page.getByRole('link', { name: 'Collection schedule' }).click();
-    await page.getByLabel('75%').check();
-    await page.getByRole('link', { name: 'Waste sorting' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Waste sorting' })).toBeVisible();
-  });
+// Two separate tools: each has its own version and release notes, and neither page links to the other.
+test('the sorter and the calendar have no links between them', async ({ page }) => {
+  const hrefs = async (file) => {
+    await page.goto('file://' + path.join(root, file));
+    return page.locator('a').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+  };
+  for (const file of ['sorter.html', 'sorter/releases.html']) {
+    const links = await hrefs(file);
+    expect(links.filter((h) => /calendar|^(\.\.\/)?index\.html|^(\.\.\/)?releases\.html/.test(h))).toEqual([]);
+    await expect(page.locator('body')).not.toContainText(/calendar|collection schedule/i);
+  }
+  for (const file of ['index.html', 'releases.html']) expect((await hrefs(file)).filter((h) => /sorter/.test(h))).toEqual([]);
 });
