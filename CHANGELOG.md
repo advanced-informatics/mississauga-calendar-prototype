@@ -2,6 +2,10 @@
 
 Versions of the collection calendar prototype. Front end only, with fake data; designs by WIS's designer (Figma file "Mississauga Calendar Design").
 
+## v0.9.1 (8 December 2026)
+
+- Usage counting is on, with a Google Analytics test account, on this prototype's own page only. It stays off when another site embeds the calendar.
+
 ## v0.9.0 (8 December 2026)
 
 - Ready to count how the calendar is used: schedule shown, address not serviced, address not found, reminder sign-up, download and print. It is switched off until a Google Analytics test account is added.

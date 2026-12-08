@@ -6,6 +6,24 @@ const { openCalendar, selectAddress } = require('./helpers');
 
 const events = (page) => page.evaluate(() => window.dataLayer.map((a) => Array.from(a)).filter((a) => a[0] === 'event').map((a) => [a[1], a[2]]));
 
+test('on for our published page, off when another site embeds the calendar', async ({ page }) => {
+  const fs = require('fs'), root = path.resolve(__dirname, '..'), ours = 'https://advanced-informatics.github.io/';
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+  await page.route(/^https:/, (route) => {
+    const url = new URL(route.request().url());
+    if (url.hostname === 'city.example') return route.fulfill({ contentType: 'text/html', body: '<iframe src="' + ours + 'calendar/index.html"></iframe>' });
+    if (url.origin + '/' !== ours) return route.fulfill({ contentType: 'text/javascript', body: '' });
+    const file = path.join(root, url.pathname);
+    return fs.existsSync(file) ? route.fulfill({ contentType: types[path.extname(file)], body: fs.readFileSync(file) }) : route.fulfill({ status: 404 });
+  });
+  const note = page.frameLocator('iframe').locator('#analytics-note');
+  await page.goto(ours + 'index.html');
+  await expect(note).toBeVisible();
+  await page.goto('https://city.example/');
+  await expect(page.frameLocator('iframe').getByRole('combobox')).toBeVisible();
+  await expect(note).toBeHidden();
+});
+
 test('with no measurement ID, nothing loads and the note is hidden', async ({ page }) => {
   const google = [];
   page.on('request', (r) => { if (/google/.test(r.url())) google.push(r.url()); });

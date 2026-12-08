@@ -11,7 +11,7 @@ The two are separate tools: each has its own version and release notes, and the 
 - `index.html`: a stand-in host page with a full-width / 75% frame switch and a breakpoint readout. The resize script at the bottom is the snippet a host page would embed.
 - `releases.html`: the calendar's release notes, read from `CHANGELOG.md` (newest first); linked from the prototype bar and the footer. When releasing, update `CHANGELOG.md` and the version in both links.
 - `calendar/`: the calendar itself (`index.html`, `calendar.css`, `calendar.js`, `data.js` with test addresses).
-- `calendar/analytics.js`: usage events. Off until `ga4` has a GA4 measurement ID; then the calendar shows a note saying so.
+- `calendar/analytics.js`: usage events. They go to a GA4 test property, only from the published prototype (not from disk, and not when another site embeds the calendar), and the calendar shows a note saying so.
 - `analytics.html`: an example of what the City could see from those events. Every figure is made up.
 - `sorter.html`: the stand-in host page for the waste sorter. Its resize script also brings the right part of the frame into view when a resident opens an item or goes back.
 - `sorter/`: the waste sorter (`index.html`, `sorter.css`, `sorter.js`, `data.js` with sample items and recycling centres). Its own `CHANGELOG.md` and `releases.html` are in the same folder; when releasing, update that changelog and the version in both places in `sorter.html`. It uses the calendar's test addresses (`calendar/data.js`).
