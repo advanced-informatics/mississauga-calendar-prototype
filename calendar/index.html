@@ -9,17 +9,20 @@
 </head>
 <body>
   <div class="cal" id="cal">
+    <!-- Changes a screen reader should hear: suggestions found, the schedule shown, a month changed (City accessibility review, 9 Dec) -->
+    <div id="announcer" class="visually-hidden" role="status" aria-live="polite"></div>
     <!-- Search view -->
     <form class="search" id="search" role="search" autocomplete="off">
       <label for="address" class="search__label">Type in your home address:</label>
       <div class="search__row">
         <input id="address" class="search__input" type="text" placeholder="e.g. 300 City Centre Drive"
-               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions">
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions" aria-describedby="address-hint">
         <button type="submit" class="icon-btn icon-btn--solid" aria-label="Search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
         </button>
       </div>
-      <ul id="suggestions" class="suggestions" role="listbox" hidden></ul>
+      <p id="address-hint" class="visually-hidden">Suggestions appear as you type. Use the up and down arrow keys to move through them and Enter to choose one.</p>
+      <ul id="suggestions" class="suggestions" role="listbox" aria-label="Suggested addresses" hidden></ul>
       <p id="not-found" class="message" hidden>This address is not found. Please review the address you have entered.</p>
     </form>
 
@@ -66,14 +69,14 @@
         </button>
         <div class="month-picker">
           <button type="button" class="month-picker__btn" id="month-btn" aria-haspopup="listbox" aria-expanded="false"></button>
-          <ul class="month-picker__list" id="month-list" role="listbox" hidden></ul>
+          <ul class="month-picker__list" id="month-list" role="listbox" aria-label="Choose a month" tabindex="0" hidden></ul>
         </div>
         <button type="button" class="icon-btn icon-btn--plain" id="next-month" aria-label="Next month">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
         </button>
       </div>
 
-      <div id="month-collections" aria-live="polite"></div>
+      <div id="month-collections"></div>
     </section>
 
     <!-- Reminder view -->

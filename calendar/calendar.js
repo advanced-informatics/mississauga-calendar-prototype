@@ -21,6 +21,15 @@
   if ('ResizeObserver' in window) new ResizeObserver(reportHeight).observe(el('cal'));
   window.addEventListener('load', reportHeight);
 
+  // One polite live region for every change a screen reader should hear (City accessibility review, 9 Dec).
+  // Cleared first and filled a moment later, so the same words twice are still read out.
+  var announcer = el('announcer'), announceTimer = null;
+  function announce(text) {
+    announcer.textContent = '';
+    clearTimeout(announceTimer);
+    announceTimer = setTimeout(function () { announcer.textContent = text; }, 100);
+  }
+
   function show(name, focusEl) {
     Object.keys(views).forEach(function (k) { views[k].hidden = (k !== name); });
     if (focusEl) focusEl.focus();
@@ -43,7 +52,8 @@
   function holidayOn(d) { return holidays[d.toDateString()] || null; }
   function holidayEarlierInWeek(d) {
     var back = (d.getDay() + 6) % 7; // days since Monday
-    for (var i = back; i >= 0; i--) {
+    // Nearest first: in a week with two holidays (Boxing Day and New Year's Day), the later one is the reason.
+    for (var i = 0; i <= back; i++) {
       var h = new Date(d);
       h.setDate(h.getDate() - i);
       if (holidayOn(h)) return holidayOn(h);
@@ -73,8 +83,9 @@
   }
   var infoIcon = '<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8.5"/><path d="M9 4.8v5M9 12.6v.4"/></svg>';
   // On a card or in the calendar view's pop-up: the words, with an info icon and the usual day in bold (Figma 236:2678).
+  function movedText(item) { return 'Collection moved from ' + dateFmt.format(item.movedFrom) + ' (' + item.holiday + ')'; }
   function movedLine(item) {
-    var line = make('div', 'card__note');
+    var line = make('span', 'card__note');
     line.innerHTML = infoIcon;
     var text = make('span', '', 'Collection moved from ');
     text.appendChild(make('strong', '', dateFmt.format(item.movedFrom)));
@@ -104,17 +115,26 @@
     d.setAttribute('aria-hidden', 'true');
     return d;
   }
+  // Inside the card's button, so spans rather than a list: a button may only hold phrasing content.
   function typesList(types) {
-    var ul = make('ul', 'types');
+    var box = make('span', 'types');
     types.forEach(function (key) {
-      var li = make('li');
-      li.appendChild(dot(key));
-      li.appendChild(document.createTextNode(data.wasteTypes[key].label));
-      ul.appendChild(li);
+      var row = make('span');
+      row.appendChild(dot(key));
+      row.appendChild(document.createTextNode(data.wasteTypes[key].label));
+      box.appendChild(row);
     });
-    return ul;
+    return box;
   }
-  function details(types) {
+  function typeNames(types) {
+    var n = types.map(function (k) { return data.wasteTypes[k].label; });
+    return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0];
+  }
+  // What a screen reader says for a card: "Friday, October 30: Garbage and Organics", not the words run together.
+  function cardName(item) {
+    return dateFmt.format(item.date) + ': ' + typeNames(item.types) + (item.holiday ? '. ' + movedText(item) : '');
+  }
+  function details(types, date) {
     var div = make('div', 'details');
     types.forEach(function (key) {
       var t = data.wasteTypes[key];
@@ -126,7 +146,7 @@
       item.appendChild(make('p', '', t.description));
       var a = make('a', '', 'Find out more');
       a.href = t.link;
-      a.setAttribute('aria-label', 'Find out more about ' + t.label.toLowerCase());
+      a.setAttribute('aria-label', 'Find out more about ' + t.label.toLowerCase() + ', collected ' + dateFmt.format(date));
       item.appendChild(a);
       div.appendChild(item);
     });
@@ -140,14 +160,15 @@
     toggle.type = 'button';
     toggle.setAttribute('aria-expanded', 'false');
     toggle.setAttribute('aria-controls', id);
-    var body = make('div');
-    body.appendChild(make('div', 'card__date', dateFmt.format(item.date)));
+    toggle.setAttribute('aria-label', cardName(item));
+    var body = make('span');
+    body.appendChild(make('span', 'card__date', dateFmt.format(item.date)));
     var summary = typesList(item.types);
     body.appendChild(summary);
     if (item.holiday) body.appendChild(movedLine(item));
     toggle.appendChild(body);
     toggle.insertAdjacentHTML('beforeend', '<svg class="card__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
-    var more = details(item.types);
+    var more = details(item.types, item.date);
     more.id = id;
     more.hidden = true;
     toggle.addEventListener('click', function () {
@@ -207,10 +228,15 @@
     el('month-collections').hidden = !state.upcoming;
     if (state.upcoming) renderMonth();
     show('result', el('change-address'));
+    if (state.upcoming) announce('Collection schedule for ' + address.label + '. Next collection: ' + cardName(state.upcoming) + '.');
+    else {
+      var reason = address.noService && data.noServiceReasons[address.noService];
+      announce('No upcoming collections for the selected address.' + (reason ? ' ' + reason.text : ''));
+    }
     window.track(state.upcoming ? 'schedule_shown' : 'not_serviced', { area: address.area });
   }
 
-  function renderMonth() {
+  function renderMonth(say) {
     var m = state.months[state.monthIndex];
     var monthEnd = new Date(m.getFullYear(), m.getMonth() + 1, 0);
     var from = m;
@@ -228,6 +254,7 @@
     if (state.view === 'calendar') box.appendChild(monthGrid(m));
     else if (items.length) items.forEach(function (c) { box.appendChild(card(c, false)); });
     else box.appendChild(message('No upcoming collections for the selected month.'));
+    if (say) announce(monthFmt.format(m) + ': ' + (items.length ? items.length + (items.length === 1 ? ' collection' : ' collections') : 'no collections'));
     reportHeight();
   }
 
@@ -342,7 +369,7 @@
       popover.appendChild(make('p', '', t.description));
       var a = make('a', '', 'Find out more');
       a.href = t.link;
-      a.setAttribute('aria-label', 'Find out more about ' + t.label.toLowerCase());
+      a.setAttribute('aria-label', 'Find out more about ' + t.label.toLowerCase() + ', collected ' + dateFmt.format(item.date));
       popover.appendChild(a);
     }
 
@@ -373,39 +400,62 @@
   function setMonth(i) {
     state.monthIndex = Math.max(0, Math.min(state.months.length - 1, i));
     closeMonthList();
-    renderMonth();
+    renderMonth(true);
   }
   el('prev-month').addEventListener('click', function () { setMonth(state.monthIndex - 1); });
   el('next-month').addEventListener('click', function () { setMonth(state.monthIndex + 1); });
 
-  // --- Month picker (drop-down with radio-style options) ---
+  // --- Month picker: a button that opens a listbox (City accessibility review, 9 Dec) ---
+  // Focus moves to the list; the arrow keys move the active month, which the screen reader reads with
+  // its selected state (aria-activedescendant); Enter or a click chooses it and focus returns to the button.
+  var monthActive = 0;
+  function setMonthActive(i) {
+    var ul = el('month-list'), opts = ul.querySelectorAll('[role="option"]');
+    monthActive = Math.max(0, Math.min(opts.length - 1, i));
+    opts.forEach(function (o, k) { o.classList.toggle('is-active', k === monthActive); });
+    ul.setAttribute('aria-activedescendant', opts[monthActive].id);
+    opts[monthActive].scrollIntoView({ block: 'nearest' });
+  }
   function openMonthList() {
     var ul = el('month-list');
     ul.innerHTML = '';
     state.months.forEach(function (m, i) {
       var li = make('li');
-      var b = make('button');
-      b.type = 'button';
-      b.setAttribute('role', 'option');
-      b.setAttribute('aria-selected', String(i === state.monthIndex));
-      b.appendChild(document.createTextNode(monthFmt.format(m)));
-      b.appendChild(make('span', 'radio'));
-      b.addEventListener('click', function () { setMonth(i); el('month-btn').focus(); });
-      li.appendChild(b);
+      li.id = 'month-opt-' + i;
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', String(i === state.monthIndex));
+      li.appendChild(document.createTextNode(monthFmt.format(m)));
+      var r = make('span', 'radio');
+      r.setAttribute('aria-hidden', 'true');
+      li.appendChild(r);
+      li.addEventListener('click', function () { setMonth(i); el('month-btn').focus(); });
       ul.appendChild(li);
     });
     ul.hidden = false;
     el('month-btn').setAttribute('aria-expanded', 'true');
-    ul.querySelector('[aria-selected="true"]').focus();
+    ul.focus();
+    setMonthActive(state.monthIndex);
     reportHeight();
   }
   function closeMonthList() {
     el('month-list').hidden = true;
+    el('month-list').removeAttribute('aria-activedescendant');
     el('month-btn').setAttribute('aria-expanded', 'false');
     reportHeight();
   }
   el('month-btn').addEventListener('click', function () {
     if (el('month-list').hidden) openMonthList(); else closeMonthList();
+  });
+  el('month-list').addEventListener('keydown', function (e) {
+    var last = state.months.length - 1;
+    if (e.key === 'ArrowDown') setMonthActive(monthActive + 1);
+    else if (e.key === 'ArrowUp') setMonthActive(monthActive - 1);
+    else if (e.key === 'Home') setMonthActive(0);
+    else if (e.key === 'End') setMonthActive(last);
+    else if (e.key === 'Enter' || e.key === ' ') { setMonth(monthActive); el('month-btn').focus(); }
+    else if (e.key === 'Tab') { closeMonthList(); return; }
+    else return;
+    e.preventDefault();
   });
   document.addEventListener('click', function (e) {
     if (!el('month-list').hidden && !e.target.closest('.month-picker')) closeMonthList();
@@ -420,23 +470,56 @@
     if (q.length < 2) return [];
     return data.addresses.filter(function (a) { return a.label.toLowerCase().indexOf(q) !== -1; });
   }
+  // Suggestions follow the combobox pattern: focus stays in the field, the arrow keys move the active
+  // suggestion (aria-activedescendant), Enter chooses it, Escape closes the list (City accessibility review, 9 Dec).
+  var suggestActive = -1, suggestFound = [];
+  function setSuggestActive(i) {
+    var opts = list.querySelectorAll('[role="option"]');
+    suggestActive = i;
+    opts.forEach(function (o, k) { o.setAttribute('aria-selected', String(k === i)); });
+    if (i >= 0) { input.setAttribute('aria-activedescendant', opts[i].id); opts[i].scrollIntoView({ block: 'nearest' }); }
+    else input.removeAttribute('aria-activedescendant');
+  }
+  function closeSuggestions() {
+    list.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    setSuggestActive(-1);
+    reportHeight();
+  }
   function renderSuggestions() {
     var found = matches(input.value);
+    suggestFound = found;
     list.innerHTML = '';
     notFound.hidden = true;
-    found.forEach(function (a) {
-      var li = make('li');
-      var b = make('button', '', a.label);
-      b.type = 'button';
-      b.setAttribute('role', 'option');
-      b.addEventListener('click', function () { showAddress(a); });
-      li.appendChild(b);
+    found.forEach(function (a, i) {
+      var li = make('li', '', a.label);
+      li.id = 'suggestion-' + i;
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', 'false');
+      li.addEventListener('click', function () { showAddress(a); });
       list.appendChild(li);
     });
     list.hidden = !found.length;
     input.setAttribute('aria-expanded', String(found.length > 0));
+    setSuggestActive(-1);
+    if (found.length) announce(found.length + (found.length === 1 ? ' address' : ' addresses') + ' found. Use the up and down arrow keys to choose.');
+    else if (input.value.trim().length >= 2) announce('No addresses found.');
     reportHeight();
   }
+  input.addEventListener('keydown', function (e) {
+    var n = suggestFound.length, open = !list.hidden;
+    if (e.key === 'ArrowDown' && n) {
+      if (!open) { list.hidden = false; input.setAttribute('aria-expanded', 'true'); }
+      setSuggestActive(suggestActive < n - 1 ? suggestActive + 1 : 0);
+    } else if (e.key === 'ArrowUp' && open && n) {
+      setSuggestActive(suggestActive > 0 ? suggestActive - 1 : n - 1);
+    } else if (e.key === 'Enter' && open && suggestActive >= 0) {
+      showAddress(suggestFound[suggestActive]);
+    } else if (e.key === 'Escape' && open) {
+      closeSuggestions();
+    } else return;
+    e.preventDefault();
+  });
   input.addEventListener('input', renderSuggestions);
   views.search.addEventListener('submit', function (e) {
     e.preventDefault();
