@@ -81,7 +81,7 @@ const noService = [
 for (const [typed, label, reason] of noService) {
   test(`no City collection: ${label} shows why`, async ({ page }) => {
     await selectAddress(page, typed, label);
-    await expect(page.getByText('No upcoming collections for the selected address')).toBeVisible();
+    await expect(page.getByText('No upcoming collections for the selected address', { exact: true })).toBeVisible();
     await expect(page.locator('.no-service__text')).toContainText(reason);
     await expect(page.getByRole('link', { name: 'Find out more' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Get reminder' })).toBeHidden();

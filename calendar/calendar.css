@@ -17,9 +17,9 @@
 @media (min-width: 577px) { :root { --u: 4.5px; --fs-p: 18px; --fs-small: 16.2px; --fs-xs: 14.4px; --fs-h4: 21.6px; } }
 @media (min-width: 993px) { :root { --u: 5px; --fs-p: 20px; --fs-small: 18px; --fs-xs: 16px; --fs-h4: 24px; } }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: #ffffff; }
+html, body { margin: 0; background: #F7F7F7; } /* the City page background (Carol, 8 Dec; mississauga.ca main.css) */
 body { font-family: Arial, Helvetica, sans-serif; color: var(--ink); font-size: var(--fs-p); line-height: 1.5; }
-.cal { padding: var(--u) calc(var(--u) * 4) calc(var(--u) * 4); }
+.cal { padding: 30px; } /* the City pages' content inset: 15px container gutter + 15px column (main.css) */
 [hidden] { display: none !important; }
 
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

@@ -2,6 +2,20 @@
 
 Versions of the collection calendar prototype. Front end only, with fake data; designs by WIS's designer (Figma file "Mississauga Calendar Design").
 
+## v0.10.0 (10 December 2026)
+
+Changes from the City's accessibility review of 9 December (WCAG 2.2 AA, with a screen reader), and the styling asked for on 8 December.
+
+- Address search works with a screen reader: it says how many addresses were found, the up and down arrow keys move through them, Enter chooses one and Escape closes the list. A hidden instruction explains that suggestions appear as you type.
+- A business address, or any other address without City collection, now has its reason read out, not only shown.
+- When an address is chosen, the next collection is read out, for example "Next collection: Friday, October 30: Garbage and Organics".
+- The upcoming collection button reads as a date and its waste types, and the Garbage and Organics links can be reached with the keyboard once it is open.
+- Each "Find out more" link names its waste type and date, so links on different cards no longer sound the same.
+- The month picker says which month is selected, the arrow keys move through the months and Enter chooses one. Changing month reads out the month and how many collections it has.
+- A collection moved by a holiday now names the right holiday: one moved from New Year's Day said Boxing Day.
+- The calendar's background is the City pages' grey (#F7F7F7), with 30px of space around it to match their content.
+- Automated checks for each point in the review, and an accessibility scan of every screen.
+
 ## v0.9.2 (8 December 2026)
 
 - Usage counting no longer leaves Google Analytics cookies in the browser, and removes any left by v0.9.1.
