@@ -108,8 +108,8 @@ a { color: var(--action); }
 .actions { display: flex; justify-content: flex-end; gap: calc(var(--u) * 2); margin: 0 0 calc(var(--u) * 3); }
 .icon-btn--outline-action { border: 1px solid var(--action); background: #fff; }
 .action-btn__label { display: none; }
-/* Desktop: the buttons carry their labels (Figma 176:2079, widest frames). */
-@media (min-width: 993px) {
+/* Tablet and desktop: the buttons carry their labels where there's room (Figma 176:2079; from tablet width, Carol, 10 Dec). Icons only on phones. */
+@media (min-width: 577px) {
   .action-btn { width: auto; padding: 0 14px; gap: 8px; font: inherit; font-size: var(--fs-small); }
   .action-btn__label { display: inline; }
 }

@@ -2,6 +2,10 @@
 
 Versions of the collection calendar prototype. Front end only, with fake data; designs by WIS's designer (Figma file "Mississauga Calendar Design").
 
+## v0.10.1 (10 December 2026)
+
+- The Get reminders and Get calendar buttons show their labels from tablet width up, not only on desktop. Phones keep the icons, as agreed with the City on 10 December.
+
 ## v0.10.0 (10 December 2026)
 
 Changes from the City's accessibility review of 9 December (WCAG 2.2 AA, with a screen reader), and the styling asked for on 8 December.

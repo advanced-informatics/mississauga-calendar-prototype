@@ -3,11 +3,11 @@
 const { test, expect } = require('@playwright/test');
 const { openCalendar, selectAddress, hostUrl, today } = require('./helpers');
 
-test('reminder and calendar buttons carry labels on desktop only', async ({ page }) => {
+test('reminder and calendar buttons carry labels from tablet up, icons only on phones', async ({ page }) => {
   await openCalendar(page);
   await selectAddress(page, '300 city', '300 City Centre Drive, Mississauga');
   const label = page.locator('#open-calendar .action-btn__label');
-  if (page.viewportSize().width >= 993) await expect(label).toBeVisible();
+  if (page.viewportSize().width >= 577) await expect(label).toBeVisible();
   else await expect(label).toBeHidden();
 });
 
