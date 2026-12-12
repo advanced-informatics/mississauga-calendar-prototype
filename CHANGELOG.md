@@ -2,6 +2,12 @@
 
 Versions of the collection calendar prototype. Front end only, with fake data; designs by WIS's designer (Figma file "Mississauga Calendar Design").
 
+## v0.11.0 (12 December 2026)
+
+- The calendar uses the City's brand fonts, loaded from mississauga.ca rather than copied in: Gotham Narrow for text and Gotham for buttons. Text and links take the City pages' colours (#2E2E2E and #00629B). Asked for by the City on 11 December.
+- The fonts come in regular and medium weights only, so bold text shows in medium, as it does on the City's pages.
+- The page around the calendar uses the same font.
+
 ## v0.10.1 (10 December 2026)
 
 - The Get reminders and Get calendar buttons show their labels from tablet width up, not only on desktop. Phones keep the icons, as agreed with the City on 10 December.
